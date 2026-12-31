@@ -9,7 +9,6 @@ import { initReactI18next } from "react-i18next";
 const resources = {
   en: {
     translation: {
-      // Common
       app_name: "SaaS Techify",
       save: "Save",
       cancel: "Cancel",
@@ -30,7 +29,6 @@ const resources = {
       profile: "Profile",
       notifications: "Notifications",
 
-      // Auth
       login: "Login",
       login_title: "Welcome back",
       email: "Email",
@@ -56,7 +54,6 @@ const resources = {
         "Your account is awaiting assignment by a brand or admin. You will only see this screen until assigned.",
       refresh_me: "Refresh status",
 
-      // Tickets
       my_tickets: "My Tickets",
       new_ticket: "New Ticket",
       ticket_details: "Ticket Details",
@@ -87,7 +84,6 @@ const resources = {
       timeline: "Timeline",
       track_technician: "Track Technician",
 
-      // Job card
       my_jobs: "My Jobs",
       job_pool: "Job Pool",
       claim_job: "Claim Job",
@@ -108,7 +104,6 @@ const resources = {
       attachments: "Attachments",
       parts_request: "Parts Request",
 
-      // Warranty / AMC
       warranty: "Warranty",
       activate_warranty: "Activate Warranty",
       amc: "AMC",
@@ -116,21 +111,18 @@ const resources = {
       plans: "Plans",
       request_amc: "Request AMC",
 
-      // Billing
       invoices: "Invoices",
       pay_now: "Pay Now",
       upi: "UPI",
       invoice_id: "Invoice ID",
       amount: "Amount",
 
-      // Wallet
       wallet: "Wallet",
       balance: "Balance",
       withdraw: "Withdraw",
       withdrawal_request: "Withdrawal Request",
       bank_details: "Bank / UPI Details",
 
-      // Technician
       performance: "Performance",
       earnings: "Earnings",
       availability: "Availability",
@@ -141,7 +133,6 @@ const resources = {
       jobs_today: "Jobs Today",
       jobs_completed: "Jobs Completed",
 
-      // Errors
       unauthorized: "Unauthorized",
       forbidden: "You are not allowed to do this.",
       not_found: "Not found",
@@ -149,7 +140,6 @@ const resources = {
       validation_error: "Validation error",
       try_again: "Try again",
 
-      // OTP
       otp_expired: "OTP expired. Request a new one.",
       wrong_otp: "Wrong OTP. Please try again.",
       too_many_attempts: "Too many wrong attempts. Request a new OTP.",
@@ -302,7 +292,6 @@ i18n.use(initReactI18next).init({
   lng: "en",
   fallbackLng: "en",
   interpolation: { escapeValue: false },
-  // en-IN locale-aware formatting handled by Intl in helpers
 });
 
 export default i18n;

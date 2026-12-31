@@ -11,9 +11,9 @@ import {
   Button,
   Input,
   Text,
-  View as AppView,
   Spacer,
 } from "@/components";
+import { View as RNView } from "react-native";
 import { useAuthActions } from "@/features/auth/useAuthActions";
 import i18n from "@/i18n";
 
@@ -31,21 +31,26 @@ export default function LoginScreen() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
 
+  const emailValue = watch("email", "");
+  const passwordValue = watch("password", "");
+
   const onSubmit = (data: FormData) => {
     void login(data).then((result) => {
       if (!result.success) {
-        setServerError(result.error?.message ?? i18n.t("error_occurred"));
+        const err = result.error as { message?: string } | undefined;
+        setServerError(err?.message ?? i18n.t("error_occurred"));
       }
     });
   };
 
   return (
-    <AppView style={styles.container}>
+    <RNView style={styles.container}>
       <Text variant="heading" color="text" style={styles.heading}>
         {i18n.t("login_title")}
       </Text>
@@ -56,8 +61,8 @@ export default function LoginScreen() {
       <Input
         label={i18n.t("email")}
         placeholder={i18n.t("email_placeholder")}
-        value={register("email").value ?? ""}
-        onChangeText={register("email").onChange}
+        value={emailValue}
+        onChangeText={((register("email").onChange as unknown) as (text: string) => void)}
         error={errors.email?.message}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -67,17 +72,17 @@ export default function LoginScreen() {
       <Input
         label={i18n.t("password")}
         placeholder={i18n.t("password_placeholder")}
-        value={register("password").value ?? ""}
-        onChangeText={register("password").onChange}
+        value={passwordValue}
+        onChangeText={((register("password").onChange as unknown) as (text: string) => void)}
         error={errors.password?.message}
         secureTextEntry
         accessibilityLabel={i18n.t("password")}
       />
       <Spacer height={12} />
       {serverError && (
-        <AppView style={styles.errorBanner}>
+        <RNView style={styles.errorBanner}>
           <Text variant="caption" color="error">{serverError}</Text>
-        </AppView>
+        </RNView>
       )}
       <Spacer height={20} />
       <Button
@@ -103,7 +108,7 @@ export default function LoginScreen() {
         }}
         accessibilityLabel={i18n.t("forgot_password")}
       />
-    </AppView>
+    </RNView>
   );
 }
 

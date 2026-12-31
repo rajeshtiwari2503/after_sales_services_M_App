@@ -42,8 +42,6 @@ export class MockAuthRepository implements AuthRepository {
   }
 
   async login(input: LoginInput): Promise<LoginResponse> {
-    // Mock: accept any email/password, return a demo technician (unassigned)
-    // so the pending-approval flow can be exercised.
     await this.delay(undefined);
     const role = input.email.includes("admin") ? "admin" : "technician";
     return {
@@ -105,20 +103,20 @@ export class MockAuthRepository implements AuthRepository {
     };
   }
 
-  async changePassword(input: ChangePasswordInput): Promise<void> {
+  async changePassword(_input: ChangePasswordInput): Promise<void> {
     await this.delay(undefined);
   }
 
-  async forgotPassword(input: ForgotPasswordInput): Promise<{ token: string }> {
+  async forgotPassword(_input: ForgotPasswordInput): Promise<{ token: string }> {
     await this.delay(undefined);
     return { token: "mock_reset_token" };
   }
 
-  async verifyOtp(input: VerifyOtpInput): Promise<void> {
+  async verifyOtp(_input: VerifyOtpInput): Promise<void> {
     await this.delay(undefined);
   }
 
-  async resetPassword(input: ResetPasswordInput): Promise<void> {
+  async resetPassword(_input: ResetPasswordInput): Promise<void> {
     await this.delay(undefined);
   }
 }

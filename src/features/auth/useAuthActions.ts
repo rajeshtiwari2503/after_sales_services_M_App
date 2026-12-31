@@ -46,7 +46,7 @@ export function useAuthActions() {
       try {
         const { token, user } = await getAuthRepository().login(input);
         await setToken(token);
-        setSession(token, user);
+        setSession(token, user as import("@/store/auth").User);
         return { success: true, user };
       } catch (error) {
         return { success: false, error };
@@ -101,7 +101,6 @@ export function useAuthActions() {
     setLoading(true);
     try {
       const user = await getAuthRepository().me();
-      // Re-derive session from /me (token already in SecureStore)
       const token = await SecureStore.getItemAsync(AUTH_TOKEN);
       if (token && user) {
         setSession(token, user as any);

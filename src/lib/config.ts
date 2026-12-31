@@ -13,6 +13,8 @@ export const SECURE_STORE_KEYS = {
   AUTH_TOKEN: "techify_auth_token",
 } as const;
 
+export const AUTH_TOKEN = SECURE_STORE_KEYS.AUTH_TOKEN;
+
 export const DEEP_LINK_SCHEME = "techify";
 
 export const POLL_INTERVAL_MS = 5000; // chat polling interval

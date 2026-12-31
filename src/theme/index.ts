@@ -11,25 +11,21 @@ const IS_ANDROID = Platform.OS === "android";
 const STATUS_BAR_HEIGHT = IS_ANDROID ? StatusBar.currentHeight ?? 0 : 0;
 
 export const COLORS = {
-  // Brand
-  primary: "#4F46E5", // indigo-600
-  primaryHover: "#4338CA", // indigo-700
-  primaryLight: "#E0E7FF", // indigo-100
+  primary: "#4F46E5",
+  primaryHover: "#4338CA",
+  primaryLight: "#E0E7FF",
 
-  // Status chips (match web app)
-  status_open: "#3B82F6", // blue
-  status_in_progress: "#F59E0B", // amber
-  status_resolved: "#22C55E", // green
-  status_closed: "#64748B", // slate
-  status_cancelled: "#EF4444", // red
+  status_open: "#3B82F6",
+  status_in_progress: "#F59E0B",
+  status_resolved: "#22C55E",
+  status_closed: "#64748B",
+  status_cancelled: "#EF4444",
 
-  // Priority chips (match web app)
-  priority_critical: "#EF4444", // red
-  priority_high: "#F97316", // orange
-  priority_medium: "#F59E0B", // amber
-  priority_low: "#22C55E", // green
+  priority_critical: "#EF4444",
+  priority_high: "#F97316",
+  priority_medium: "#F59E0B",
+  priority_low: "#22C55E",
 
-  // Slate neutrals
   slate_50: "#F8FAFC",
   slate_100: "#F1F5F9",
   slate_200: "#E2E8F0",
@@ -41,7 +37,6 @@ export const COLORS = {
   slate_800: "#1E293B",
   slate_900: "#0F172A",
 
-  // Semantic
   success: "#22C55E",
   warning: "#F59E0B",
   error: "#EF4444",

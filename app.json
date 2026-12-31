@@ -22,9 +22,7 @@
         "NSCameraUsageDescription": "To capture photos for job cards and ticket attachments.",
         "NSPhotoLibraryUsageDescription": "To select photos from your gallery for tickets and job cards.",
         "NSMicrophoneUsageDescription": "To record voice notes in chat.",
-        "UIBackgroundModes": ["location", "fetch", "remote-notification"],
-        "NSBluetoothAlwaysUsageDescription": "",
-        "NSBluetoothPeripheralUsageDescription": ""
+        "UIBackgroundModes": ["location", "fetch", "remote-notification"]
       }
     },
     "android": {
@@ -55,12 +53,12 @@
       "expo-router",
       "expo-updates",
       [
-      "expo-notifications",
-      {
-        "icon": "./assets/notification-icon.png",
-        "color": "#4F46E5",
-        "sounds": []
-      }
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#4F46E5",
+          "sounds": []
+        }
       ],
       [
         "expo-location",

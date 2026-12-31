@@ -6,13 +6,11 @@
 
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View, StyleSheet } from "react-native";
-import { useAuthStore } from "@/store/auth";
 import { useAuthActions } from "@/features/auth/useAuthActions";
 import { Button, Text, Spacer } from "@/components";
 import i18n from "@/i18n";
 
 export default function PendingApprovalScreen() {
-  const { isPendingApproval } = useAuthStore();
   const { me: fetchMe } = useAuthActions();
   const [refreshing, setRefreshing] = useState(false);
 

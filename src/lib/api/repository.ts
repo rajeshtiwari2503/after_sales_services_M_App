@@ -7,7 +7,8 @@
  * without inventing endpoints.
  */
 
-import { ApiClient, ApiError, PaginatedResponse, PaginationParams } from "./client";
+import { ApiClient } from "./client";
+import { ApiError, PaginatedResponse, PaginationParams } from "./types";
 
 export abstract class BaseRepository {
   protected readonly client: ApiClient;
@@ -16,7 +17,6 @@ export abstract class BaseRepository {
     this.client = client;
   }
 
-  /** Build a paginated URL query string. */
   protected paginate(params: PaginationParams = {}): string {
     const search = new URLSearchParams();
     if (params.page) search.set("page", String(params.page));
@@ -37,3 +37,5 @@ export interface RepositoryMock<T> {
   data: T;
   delay?: number;
 }
+
+export type { ApiError, PaginatedResponse, PaginationParams };

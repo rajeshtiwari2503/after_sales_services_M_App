@@ -10,9 +10,6 @@ import {
   ActivityIndicator,
   StyleSheet,
   Platform,
-  type StyleProp,
-  type ViewStyle,
-  type TextStyle,
 } from "react-native";
 import { theme, Theme } from "@/theme";
 
@@ -20,7 +17,7 @@ type ColorKey = keyof typeof theme.colors;
 
 interface TextProps {
   children: React.ReactNode;
-  style?: StyleProp<TextStyle>;
+  style?: any;
   color?: ColorKey;
   variant?: "heading" | "body" | "caption" | "label" | "button";
   accessibilityLabel?: string;
@@ -34,7 +31,7 @@ export function Text({
   accessibilityLabel,
 }: TextProps) {
   const base = theme.typography;
-  const variants: Record<string, TextStyle> = {
+  const variants: Record<string, any> = {
     heading: { fontSize: base.fontSize.xxl, fontWeight: base.fontWeight.bold },
     body: { fontSize: base.fontSize.md, fontWeight: base.fontWeight.regular },
     caption: { fontSize: base.fontSize.sm, fontWeight: base.fontWeight.regular },
@@ -58,7 +55,7 @@ export function Text({
 
 interface ViewProps {
   children: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
+  style?: any;
 }
 export function ViewWrapper({ children, style }: ViewProps) {
   return <View style={style}>{children}</View>;
@@ -71,7 +68,7 @@ interface ButtonProps {
   variant?: "primary" | "outline" | "ghost";
   loading?: boolean;
   accessibilityLabel?: string;
-  style?: StyleProp<ViewStyle>;
+  style?: any;
 }
 
 export function Button({
@@ -88,7 +85,7 @@ export function Button({
     onPress();
   };
 
-  const variants: Record<string, ViewStyle> = {
+  const variants: Record<string, any> = {
     primary: {
       backgroundColor: theme.colors.primary,
     },
@@ -101,13 +98,6 @@ export function Button({
       backgroundColor: "transparent",
     },
   };
-
-  const textColor =
-    variant === "primary"
-      ? theme.colors.inverse
-      : variant === "outline"
-      ? theme.colors.primary
-      : theme.colors.textSecondary;
 
   return (
     <TouchableOpacity
@@ -141,6 +131,7 @@ interface InputProps {
   keyboardType?: string;
   accessibilityLabel?: string;
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
+  maxLength?: number;
 }
 
 export function Input({
@@ -181,7 +172,7 @@ export function Input({
 
 interface CardProps {
   children: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
+  style?: any;
   padding?: number;
 }
 
@@ -202,7 +193,7 @@ export function Card({ children, style, padding = theme.spacing.lg }: CardProps)
 interface ChipProps {
   children: React.ReactNode;
   color?: ColorKey;
-  style?: StyleProp<ViewStyle>;
+  style?: any;
 }
 
 export function Chip({ children, color = "primary", style }: ChipProps) {

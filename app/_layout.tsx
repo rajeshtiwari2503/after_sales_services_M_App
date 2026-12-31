@@ -7,7 +7,7 @@
 import { useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Slot, useLocalSearchParams } from "expo-router";
+import { Slot } from "expo-router";
 import { useAuthStore } from "@/store/auth";
 import * as Sentry from "@sentry/react-native";
 
@@ -27,7 +27,7 @@ export default function RootLayout() {
     if (process.env.EXPO_PUBLIC_SENTRY_DSN) {
       Sentry.init({
         dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
-        enableAutoPerformanceTracking: true,
+        enableAutoPerformanceTracing: true,
         beforeSend(event) {
           // Strip PII: keep only user id
           if (event.user) {

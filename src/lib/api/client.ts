@@ -26,7 +26,6 @@ export class ApiClient {
   private readonly client: AxiosInstance;
   private readonly getToken: TokenGetter;
   private readonly onUnauthorized: () => void;
-  private refreshing = false;
 
   constructor({ baseURL = API_BASE_URL, getToken, onUnauthorized = () => {} }: ApiClientConfig) {
     this.getToken = getToken;
@@ -56,12 +55,18 @@ export class ApiClient {
       (response) => {
         const data = response.data as ApiEnvelope;
         if (data && data.success === false) {
-          return Promise.reject(this.toApiError(response, data));
+          return Promise.reject(
+            new ApiError({
+              status: response.status,
+              success: false,
+              message: data.message,
+              errors: data.errors,
+            })
+          );
         }
         return response;
       },
       (error: AxiosError<ApiEnvelope>) => {
-        // Network error (no response)
         if (!error.response) {
           const networkError = new ApiError({
             status: 0,
@@ -101,13 +106,11 @@ export class ApiClient {
     });
   }
 
-  /** GET, unwraps data */
   async get<T = unknown>(url: string, config?: Parameters<AxiosInstance["get"]>[1]): Promise<T> {
     const response = await this.client.get<ApiEnvelope<T>>(url, config);
     return this.unwrap(response.data);
   }
 
-  /** POST */
   async post<T = unknown>(
     url: string,
     body?: unknown,
@@ -117,7 +120,6 @@ export class ApiClient {
     return this.unwrap(response.data);
   }
 
-  /** PUT */
   async put<T = unknown>(
     url: string,
     body?: unknown,
@@ -127,7 +129,6 @@ export class ApiClient {
     return this.unwrap(response.data);
   }
 
-  /** PATCH */
   async patch<T = unknown>(
     url: string,
     body?: unknown,
@@ -137,13 +138,11 @@ export class ApiClient {
     return this.unwrap(response.data);
   }
 
-  /** DELETE */
   async delete<T = unknown>(url: string, config?: Parameters<AxiosInstance["delete"]>[1]): Promise<T> {
     const response = await this.client.delete<ApiEnvelope<T>>(url, config);
     return this.unwrap(response.data);
   }
 
-  /** POST multipart/form-data (uploads) with progress tracking */
   async postForm<T = unknown>(
     url: string,
     formData: FormData,
@@ -180,7 +179,6 @@ export class ApiClient {
   }
 }
 
-/** Factory that builds an ApiClient reading the token from SecureStore. */
 export async function createApiClient(opts?: Partial<ApiClientConfig>): Promise<ApiClient> {
   return new ApiClient({
     getToken: async () => {
@@ -194,5 +192,4 @@ export async function createApiClient(opts?: Partial<ApiClientConfig>): Promise<
   });
 }
 
-/** Type guard helpers exported for convenience. */
 export { isApiError };

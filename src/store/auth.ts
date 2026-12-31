@@ -98,7 +98,6 @@ export const useAuthStore = create<AuthState>()(
     {
       name: "techify-auth",
       storage: createJSONStorage(() => secureStore),
-      // Only persist non-secret UI-derived state; token is re-read from SecureStore
       partialize: (state) => ({
         routeGroup: state.routeGroup,
         isPendingApproval: state.isPendingApproval,
