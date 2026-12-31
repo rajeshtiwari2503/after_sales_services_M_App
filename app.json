@@ -1,0 +1,85 @@
+{
+  "expo": {
+    "name": "SaaS Techify",
+    "slug": "techify-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.saas_techify.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "To show technician location on the map and track jobs.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "To update technician location while a job is active, even in the background.",
+        "NSCameraUsageDescription": "To capture photos for job cards and ticket attachments.",
+        "NSPhotoLibraryUsageDescription": "To select photos from your gallery for tickets and job cards.",
+        "NSMicrophoneUsageDescription": "To record voice notes in chat.",
+        "UIBackgroundModes": ["location", "fetch", "remote-notification"],
+        "NSBluetoothAlwaysUsageDescription": "",
+        "NSBluetoothPeripheralUsageDescription": ""
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.saas_techify.mobile",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "POST_NOTIFICATIONS",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "FOREGROUND_SERVICE_DATA_SYNC"
+      ],
+      "googleServicesFile": "./google-services.json",
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-updates",
+      [
+      "expo-notifications",
+      {
+        "icon": "./assets/notification-icon.png",
+        "color": "#4F46E5",
+        "sounds": []
+      }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Techify to use your location even in the background to track active jobs."
+        }
+      ],
+      "expo-camera",
+      "expo-image-picker",
+      "expo-document-picker",
+      "expo-local-authentication"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "techify-mobile"
+      }
+    }
+  }
+}
