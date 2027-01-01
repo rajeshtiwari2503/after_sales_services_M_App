@@ -37,7 +37,7 @@ export default function RootLayout() {
       Sentry.init({
         dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
         enableAutoPerformanceTracing: true,
-        beforeSend(event) {
+        beforeSend(event: any) {
           if (event.user) {
             event.user = { id: event.user.id };
           }

@@ -6,13 +6,16 @@
  * - Unwraps the { success, message, data } envelope
  * - Throws a typed ApiError on non-2xx / network failure
  * - 401 => session expired (handled by auth interceptor)
+ * - Offline: network errors are captured for offline queue retry
  * Never logs tokens.
  */
 
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
 import * as SecureStore from "expo-secure-store";
+import { NetInfo } from "react-native";
 import { ApiError, isApiError, ApiEnvelope } from "./types";
 import { API_BASE_URL, API_HEADERS, SECURE_STORE_KEYS } from "../config";
+import { offlineQueue } from "../offlineQueue";
 
 type TokenGetter = () => Promise<string | null>;
 
@@ -20,16 +23,20 @@ export interface ApiClientConfig {
   baseURL?: string;
   getToken: TokenGetter;
   onUnauthorized?: () => void;
+  enableOfflineQueue?: boolean;
 }
 
 export class ApiClient {
   private readonly client: AxiosInstance;
   private readonly getToken: TokenGetter;
   private readonly onUnauthorized: () => void;
+  private readonly enableOfflineQueue: boolean;
+  private isOnline = true;
 
-  constructor({ baseURL = API_BASE_URL, getToken, onUnauthorized = () => {} }: ApiClientConfig) {
+  constructor({ baseURL = API_BASE_URL, getToken, onUnauthorized = () => {}, enableOfflineQueue = true }: ApiClientConfig) {
     this.getToken = getToken;
     this.onUnauthorized = onUnauthorized;
+    this.enableOfflineQueue = enableOfflineQueue;
 
     this.client = axios.create({
       baseURL,
@@ -68,11 +75,21 @@ export class ApiClient {
       },
       (error: AxiosError<ApiEnvelope>) => {
         if (!error.response) {
+          this.isOnline = false;
           const networkError = new ApiError({
             status: 0,
             message: "Network error. Please check your internet connection.",
             isNetworkError: true,
           });
+          // Queue for offline retry if not an OTP action
+          if (this.enableOfflineQueue && error.config && !error.config.url?.includes("jobcard")) {
+            void offlineQueue.enqueue({
+              method: (error.config.method as any) ?? "GET",
+              url: error.config.url ?? "",
+              body: error.config.data,
+              requiresNetwork: false,
+            });
+          }
           return Promise.reject(networkError);
         }
 
@@ -86,6 +103,17 @@ export class ApiClient {
         return Promise.reject(apiError);
       }
     );
+
+    NetInfo.addEventListener((state: any) => {
+      this.isOnline = state.isConnected ?? true;
+      if (this.isConnected) {
+        void offlineQueue.processQueue();
+      }
+    });
+  }
+
+  get isConnected() {
+    return this.isOnline;
   }
 
   private toApiError(error: AxiosError<ApiEnvelope>, data: ApiEnvelope | undefined): ApiError {
@@ -111,29 +139,17 @@ export class ApiClient {
     return this.unwrap(response.data);
   }
 
-  async post<T = unknown>(
-    url: string,
-    body?: unknown,
-    config?: Parameters<AxiosInstance["post"]>[2]
-  ): Promise<T> {
+  async post<T = unknown>(url: string, body?: unknown, config?: Parameters<AxiosInstance["post"]>[2]): Promise<T> {
     const response = await this.client.post<ApiEnvelope<T>>(url, body, config);
     return this.unwrap(response.data);
   }
 
-  async put<T = unknown>(
-    url: string,
-    body?: unknown,
-    config?: Parameters<AxiosInstance["put"]>[2]
-  ): Promise<T> {
+  async put<T = unknown>(url: string, body?: unknown, config?: Parameters<AxiosInstance["put"]>[2]): Promise<T> {
     const response = await this.client.put<ApiEnvelope<T>>(url, body, config);
     return this.unwrap(response.data);
   }
 
-  async patch<T = unknown>(
-    url: string,
-    body?: unknown,
-    config?: Parameters<AxiosInstance["patch"]>[2]
-  ): Promise<T> {
+  async patch<T = unknown>(url: string, body?: unknown, config?: Parameters<AxiosInstance["patch"]>[2]): Promise<T> {
     const response = await this.client.patch<ApiEnvelope<T>>(url, body, config);
     return this.unwrap(response.data);
   }
