@@ -12,7 +12,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.saas_techify.mobile",
@@ -22,7 +24,11 @@
         "NSCameraUsageDescription": "To capture photos for job cards and ticket attachments.",
         "NSPhotoLibraryUsageDescription": "To select photos from your gallery for tickets and job cards.",
         "NSMicrophoneUsageDescription": "To record voice notes in chat.",
-        "UIBackgroundModes": ["location", "fetch", "remote-notification"]
+        "UIBackgroundModes": [
+          "location",
+          "fetch",
+          "remote-notification"
+        ]
       }
     },
     "android": {
@@ -43,7 +49,6 @@
         "FOREGROUND_SERVICE_LOCATION",
         "FOREGROUND_SERVICE_DATA_SYNC"
       ],
-      "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true
     },
     "web": {
@@ -69,7 +74,9 @@
       "expo-camera",
       "expo-image-picker",
       "expo-document-picker",
-      "expo-local-authentication"
+      "expo-local-authentication",
+      "@sentry/react-native",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true
