@@ -1,6 +1,6 @@
 /**
  * SaaS Techify Mobile — Customer New Ticket screen.
- * Category → Product → Fault, priority, description, photos.
+ * Category → product → fault, priority, description, photos.
  * POST /api/tickets, POST /api/tickets/{id}/attachments
  */
 
@@ -9,7 +9,6 @@ import { View, FlatList, ActivityIndicator, TouchableOpacity, Image, Alert, Text
 import { Button, Chip, Text, Spacer } from "@/components";
 import * as ImagePicker from "expo-image-picker";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 interface Category {
@@ -41,7 +40,6 @@ export default function NewTicketScreen() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const styles = useScreenStyles();
 
   const faults = selectedCategory
     ? categories.find((c) => c.id === selectedCategory)?.faults ?? []
@@ -82,7 +80,7 @@ export default function NewTicketScreen() {
       return;
     }
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 800));
+    await new Promise((r) => setTimeout(r, 1200));
     setSubmitting(false);
     Alert.alert("Success", "Ticket created successfully!");
   };
@@ -97,18 +95,22 @@ export default function NewTicketScreen() {
       <Spacer height={theme.spacing.md} />
 
       <View style={styles.card}>
-        <Text variant="body" color={theme.colors.textSecondary} style={styles.label}>
+        <Text variant="label" color="textSecondary" style={styles.label}>
           {i18n.t("category")}
         </Text>
         <FlatList
           data={categories}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item: Category) => item.id}
           horizontal
           showsHorizontalScrollIndicator={false}
           renderItem={({ item }: { item: Category }) => (
             <TouchableOpacity
               style={[styles.chipWrap, selectedCategory === item.id && styles.chipActive]}
-              onPress={() => { setSelectedCategory(item.id); setSelectedProduct(null); setSelectedFault(null); }}
+              onPress={() => {
+                setSelectedCategory(item.id);
+                setSelectedProduct(null);
+                setSelectedFault(null);
+              }}
             >
               <Text variant="body" color={selectedCategory === item.id ? "inverse" : "text"}>
                 {item.name}
@@ -126,7 +128,7 @@ export default function NewTicketScreen() {
         </Text>
         <FlatList
           data={products}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item: Product) => item.id}
           horizontal
           showsHorizontalScrollIndicator={false}
           renderItem={({ item }: { item: Product }) => (
@@ -150,7 +152,7 @@ export default function NewTicketScreen() {
         </Text>
         <FlatList
           data={faults}
-          keyExtractor={(item: string, i: number) => String(i)}
+          keyExtractor={(_: string, i: number) => String(i)}
           horizontal
           showsHorizontalScrollIndicator={false}
           renderItem={({ item }: { item: string }) => (
@@ -190,16 +192,14 @@ export default function NewTicketScreen() {
         <Text variant="body" color={theme.colors.textSecondary} style={styles.label}>
           {i18n.t("description")}
         </Text>
-        <View style={styles.inputArea}>
-          <TextInput
-            value={description}
-            onChangeText={setDescription}
-            placeholder="Describe the issue..."
-            style={styles.workInput}
-            multiline
-            numberOfLines={3}
-          />
-        </View>
+        <TextInput
+          value={description}
+          onChangeText={setDescription}
+          placeholder="Describe the issue..."
+          style={[styles.inputArea, styles.workInput]}
+          multiline
+          numberOfLines={3}
+        />
       </View>
       <Spacer height={theme.spacing.md} />
 
@@ -211,14 +211,14 @@ export default function NewTicketScreen() {
           {photos.map((uri, i) => (
             <TouchableOpacity key={i} style={styles.photoItem} onPress={() => removePhoto(uri)}>
               <Image source={{ uri }} style={styles.photoImage} />
-              <TouchableOpacity style={styles.removePart} onPress={(e: any) => { e.stopPropagation(); removePhoto(uri); }}>
-                <Text variant="caption" color={theme.colors.error}>×</Text>
+              <TouchableOpacity style={styles.photoRemove} onPress={(e: any) => { e.stopPropagation(); removePhoto(uri); }}>
+                <Text variant="caption" color="error">×</Text>
               </TouchableOpacity>
             </TouchableOpacity>
           ))}
           {photos.length < 5 && (
             <TouchableOpacity style={styles.photoAdd} onPress={pickImage}>
-              <Text variant="caption" color={theme.colors.primary}>+</Text>
+              <Text variant="caption" color="primary">+</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -236,8 +236,8 @@ export default function NewTicketScreen() {
 }
 
 const styles = {
-  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
-  title: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.bold, marginBottom: theme.spacing.md },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: "#F8FAFC" },
+  title: { fontSize: theme.typography.fontSize.lg, fontWeight: "bold", marginBottom: theme.spacing.md },
   card: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.lg,

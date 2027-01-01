@@ -4,11 +4,10 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { View, ActivityIndicator, Switch, Text } from "react-native";
+import { View, ActivityIndicator, Switch, Text, Spacer } from "react-native";
 import { Button, Chip, Card } from "@/components";
 import * as Location from "expo-location";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 
 export default function TrackingScreen() {
   const [tracking, setTracking] = useState(false);
@@ -17,7 +16,6 @@ export default function TrackingScreen() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const watchId = useRef<Location.LocationSubscription | null>(null);
-  const styles = useScreenStyles();
 
   useEffect(() => {
     setLoading(false);

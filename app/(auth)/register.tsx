@@ -11,7 +11,6 @@ import * as z from "zod";
 import { Button, Input, Text, Spacer } from "@/components";
 import { useAuthActions } from "@/features/auth/useAuthActions";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 const schema = z.object({
@@ -28,7 +27,6 @@ type FormData = z.infer<typeof schema>;
 export default function RegisterScreen() {
   const { register: registerUser } = useAuthActions();
   const [serverError, setServerError] = useState<string | null>(null);
-  const styles = useScreenStyles();
 
   const {
     register,
@@ -43,6 +41,7 @@ export default function RegisterScreen() {
   const emailValue = watch("email", "");
   const passwordValue = watch("password", "");
   const confirmValue = watch("confirmPassword", "");
+  const phoneValue = (watch("phone", "") ?? "");
 
   const onSubmit = (data: FormData) => {
     void registerUser(data).then((result) => {
@@ -86,7 +85,7 @@ export default function RegisterScreen() {
         <Input
           label={i18n.t("phone")}
           placeholder="+91 98765 43210"
-          value={watch("phone", "")}
+          value={phoneValue}
           onChangeText={(t: string) => register("phone").onChange(t as unknown as { target: { value: string } })}
           error={errors.phone?.message}
           keyboardType="phone-pad"

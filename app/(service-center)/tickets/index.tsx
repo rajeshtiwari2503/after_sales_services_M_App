@@ -7,7 +7,6 @@ import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, RefreshControl, Alert, TextInput, TouchableOpacity } from "react-native";
 import { Button, Chip, Text, Spacer } from "@/components";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 interface Ticket {
@@ -19,6 +18,7 @@ interface Ticket {
   customerName: string;
   product: string;
   fault: string;
+  serviceCenterId?: string;
   technicianId?: string;
 }
 
@@ -37,7 +37,6 @@ export default function ServiceCenterTicketsScreen() {
   const [assignTechId, setAssignTechId] = useState<string>("");
   const [assignModalVisible, setAssignModalVisible] = useState(false);
   const [selectedTicketForAssign, setSelectedTicketForAssign] = useState<Ticket | null>(null);
-  const styles = useScreenStyles();
 
   useEffect(() => {
     loadData();
@@ -104,7 +103,7 @@ export default function ServiceCenterTicketsScreen() {
 
       <FlatList<Ticket>
         data={tickets}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item: Ticket) => item.id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         renderItem={({ item }: { item: Ticket }) => (
           <View style={styles.card}>
@@ -176,7 +175,7 @@ export default function ServiceCenterTicketsScreen() {
             <Spacer height={theme.spacing.md} />
             <View style={styles.modalActions}>
               <Button title="Cancel" variant="outline" onPress={closeAssignModal} />
-              <Button title="Assign" onPress={assignTechnician} loading={assigningTicketId === selectedTicketForAssign.id} style={styles.buttonFull} />
+              <Button title="Assign" onPress={assignTechnician} loading={assigningTicketId === selectedTicketForAssign?.id} style={styles.buttonFull} />
             </View>
           </View>
         </View>

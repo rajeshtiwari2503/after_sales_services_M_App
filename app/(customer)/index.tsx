@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { View, FlatList, ActivityIndicator, RefreshControl } from "react-native";
-import { Button, Chip, Text, Spacer } from "@/components";
+import { Chip, Text, Spacer } from "@/components";
 import { useAuth } from "@/store/auth";
 import { theme } from "@/theme";
 import { useScreenStyles } from "@/theme/screenStyles";
@@ -62,11 +62,14 @@ export default function CustomerHomeScreen() {
     <View style={styles.container}>
       <FlatList<Ticket>
         data={tickets}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item: Ticket) => item.id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         renderItem={({ item }: { item: Ticket }) => (
           <View style={styles.card}>
-            <Button title={`${item.ticketNumber} — ${item.title}`} variant="ghost" onPress={() => {}} />
+            <Text variant="heading" color="text">
+              {item.ticketNumber} — {item.title}
+            </Text>
+            <Spacer height={theme.spacing.sm} />
             <View style={styles.row}>
               <Chip color={statusColor[item.status] ?? "primary"}>{item.status}</Chip>
               <Chip color={item.priority === "critical" ? "error" : item.priority === "high" ? "warning" : item.priority === "medium" ? "primary" : "success"}>
@@ -80,18 +83,3 @@ export default function CustomerHomeScreen() {
     </View>
   );
 }
-
-const styles = {
-  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
-  card: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.md,
-    ...theme.shadow.sm,
-  },
-  row: { flexDirection: "row", gap: theme.spacing.sm, marginBottom: theme.spacing.md },
-  listContent: { paddingBottom: theme.spacing.xxl },
-} as const;

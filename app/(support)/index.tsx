@@ -5,9 +5,8 @@
 
 import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, Alert } from "react-native";
-import { Button, Chip, Text, Spacer, Card } from "@/components";
+import { Button, Chip, Text, Spacer } from "@/components";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 
 interface Ticket {
   id: string;
@@ -22,7 +21,6 @@ interface Ticket {
 export default function SupportDashboardScreen() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
-  const styles = useScreenStyles();
 
   useEffect(() => {
     loadTickets();
@@ -62,7 +60,9 @@ export default function SupportDashboardScreen() {
                 <Text variant="body" color={theme.colors.text} style={styles.ticketTitle}>
                   {item.ticketNumber} — {item.title}
                 </Text>
-                <Text variant="caption" color={theme.colors.textSecondary}>{item.customerName} • {item.state}</Text>
+                <Text variant="caption" color={theme.colors.textSecondary}>
+                  {item.customerName} • {item.state}
+                </Text>
               </View>
               <Chip color={item.priority === "critical" ? "error" : "warning"}>{item.priority}</Chip>
             </View>

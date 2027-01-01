@@ -11,7 +11,6 @@ import * as z from "zod";
 import { Button, Input, Text, Spacer } from "@/components";
 import { useAuthActions } from "@/features/auth/useAuthActions";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 import { useRouter } from "expo-router";
 
@@ -28,7 +27,7 @@ export default function ResetPasswordScreen() {
   const router = useRouter();
   const { resetPassword } = useAuthActions();
   const [serverError, setServerError] = useState<string | null>(null);
-  const styles = useScreenStyles();
+  const [done, setDone] = useState(false);
 
   const {
     register,
@@ -44,7 +43,7 @@ export default function ResetPasswordScreen() {
 
   const onSubmit = async (data: FormData) => {
     setServerError(null);
-    const result = await resetPassword({ token, otp, ...data });
+    const result = await resetPassword({ token, otp, password: data.password, confirmPassword: data.confirmPassword });
     if (!result.success) {
       const err = result.error as { message?: string } | undefined;
       setServerError(err?.message ?? i18n.t("error_occurred"));
@@ -65,7 +64,12 @@ export default function ResetPasswordScreen() {
             Password reset successful
           </Text>
           <Spacer height={theme.spacing.md} />
-          <Button title={i18n.t("login")} onPress={() => router.replace("/(auth)/login")} accessibilityLabel={i18n.t("login")} style={styles.buttonFull} />
+          <Button
+            title={i18n.t("login")}
+            onPress={() => router.replace("/(auth)/login")}
+            accessibilityLabel={i18n.t("login")}
+            style={styles.buttonFull}
+          />
         </View>
       </View>
     );
@@ -104,9 +108,19 @@ export default function ResetPasswordScreen() {
           </View>
         )}
         <Spacer height={theme.spacing.md} />
-        <Button title={i18n.t("reset_password")} onPress={handleSubmit(onSubmit)} accessibilityLabel={i18n.t("reset_password")} style={styles.buttonFull} />
+        <Button
+          title={i18n.t("reset_password")}
+          onPress={handleSubmit(onSubmit)}
+          accessibilityLabel={i18n.t("reset_password")}
+          style={styles.buttonFull}
+        />
         <Spacer height={theme.spacing.md} />
-        <Button variant="ghost" title={i18n.t("login")} onPress={() => router.replace("/(auth)/login")} accessibilityLabel={i18n.t("login")} />
+        <Button
+          variant="ghost"
+          title={i18n.t("login")}
+          onPress={() => router.replace("/(auth)/login")}
+          accessibilityLabel={i18n.t("login")}
+        />
       </View>
     </View>
   );

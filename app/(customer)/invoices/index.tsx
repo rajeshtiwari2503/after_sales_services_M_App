@@ -7,7 +7,6 @@ import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, Alert, Linking } from "react-native";
 import { Button, Chip, Text, Spacer } from "@/components";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 interface Invoice {
@@ -21,7 +20,6 @@ interface Invoice {
 export default function InvoicesScreen() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
-  const styles = useScreenStyles();
 
   useEffect(() => {
     loadInvoices();

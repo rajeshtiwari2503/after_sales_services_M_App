@@ -4,10 +4,9 @@
  */
 
 import { useState } from "react";
-import { View, ActivityIndicator, Alert, TextInput } from "react-native";
+import { View, ActivityIndicator, Alert } from "react-native";
 import { Button, Text, Spacer, Card, Input } from "@/components";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 
 export default function WarrantyScreen() {
   const [token, setToken] = useState("");
@@ -15,7 +14,6 @@ export default function WarrantyScreen() {
   const [purchaseDate, setPurchaseDate] = useState("");
   const [activated, setActivated] = useState(false);
   const [loading, setLoading] = useState(false);
-  const styles = useScreenStyles();
 
   const activateWarranty = async () => {
     if (!token) {
@@ -94,4 +92,5 @@ const styles = {
     ...theme.shadow.sm,
   },
   label: { fontSize: theme.typography.fontSize.sm, fontWeight: theme.typography.fontWeight.medium, color: theme.colors.textSecondary, marginBottom: theme.spacing.xs },
+  buttonFull: { marginTop: theme.spacing.md },
 } as const;

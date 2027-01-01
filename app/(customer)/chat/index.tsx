@@ -1,5 +1,5 @@
 /**
- * SaaS Techify Mobile — Chat screen.
+ * SaaS Techify Mobile — Customer Chat screen.
  * GET/POST/PATCH/DELETE /api/chat/{ticketId}
  * Polls every 5s while focused. Optimistic send, reactions.
  */
@@ -7,9 +7,8 @@
 import { useState, useEffect, useRef } from "react";
 import { View, FlatList, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, TouchableOpacity } from "react-native";
 import { Button, Chip, Text } from "@/components";
-import { useAuth } from "@/store/auth";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
+import { useAuth } from "@/store/auth";
 
 interface Message {
   _id: string;
@@ -34,7 +33,6 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const pollInterval = useRef<NodeJS.Timeout | null>(null);
-  const styles = useScreenStyles();
 
   useEffect(() => {
     loadMessages();
@@ -135,7 +133,7 @@ export default function ChatScreen() {
                 {new Date(item.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               </Text>
               <View style={styles.reactions}>
-                {item.reactions.map((r) => (
+                {item.reactions.map((r: { emoji: string; userId: string }) => (
                   <ReactionChip key={`${r.emoji}-${r.userId}`} emoji={r.emoji} onPress={() => toggleReaction(r.emoji, item._id)} />
                 ))}
               </View>
@@ -174,11 +172,11 @@ const styles = {
     alignSelf: "flex-end",
   },
   messageHeader: { flexDirection: "row", gap: theme.spacing.sm, marginBottom: theme.spacing.xs },
-  roleChip: { paddingHorizontal: theme.spacing.xs, paddingVertical: theme.spacing.xs },
+  roleChip: { paddingHorizontal: theme.spacing.sm, paddingVertical: theme.spacing.xs },
   messageFooter: { flexDirection: "row", justifyContent: "space-between", marginTop: theme.spacing.xs },
-  reactions: { flexDirection: "row", gap: theme.spacing.xs },
+  reactions: { flexDirection: "row", gap: theme.spacing.sm },
   inputBar: { flexDirection: "row", padding: theme.spacing.md, borderTopWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
-  input: { flex: 1, borderWidth: 1, borderColor: theme.colors.slate_300, borderRadius: theme.radius.md, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, color: theme.colors.text, minHeight: 56 },
+  input: { flex: 1, borderWidth: 1, borderColor: theme.colors.slate_300, borderRadius: theme.radius.md, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, color: theme.colors.text, minHeight: 44 },
   sendButton: { marginLeft: theme.spacing.sm },
   reactionChip: { paddingHorizontal: theme.spacing.sm, paddingVertical: theme.spacing.xs },
 } as const;

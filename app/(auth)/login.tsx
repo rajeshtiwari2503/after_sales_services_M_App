@@ -10,15 +10,12 @@ import * as z from "zod";
 import { Button, Input, Text, Spacer } from "@/components";
 import { useAuthActions } from "@/features/auth/useAuthActions";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
-import { useRouter } from "expo-router";
 
 // ===== LOGIN SCREEN ==========================================================
 export default function LoginScreen() {
   const { login } = useAuthActions();
   const [serverError, setServerError] = useState<string | null>(null);
-  const styles = useScreenStyles();
 
   const {
     register,

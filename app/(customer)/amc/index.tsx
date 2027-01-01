@@ -7,7 +7,6 @@ import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, Alert } from "react-native";
 import { Button, Chip, Text, Spacer } from "@/components";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 interface Plan {
@@ -30,7 +29,6 @@ export default function AMCScreen() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [loading, setLoading] = useState(true);
-  const styles = useScreenStyles();
 
   useEffect(() => {
     loadPlans();

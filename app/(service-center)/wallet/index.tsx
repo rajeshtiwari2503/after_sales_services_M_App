@@ -1,13 +1,12 @@
 /**
- * SaaS Techify Mobile — Service Center Wallet screen.
- * GET/PATCH /api/wallet, POST/GET /api/wallet/withdrawal
+ * SaaS Techify Mobile — Service center Wallet screen.
+ * GET /api/wallet, POST /api/wallet/withdrawal
  */
 
 import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, RefreshControl, Alert, TextInput, TouchableOpacity } from "react-native";
 import { Button, Chip, Text, Spacer, Card } from "@/components";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 
 interface Wallet {
   balance: number;
@@ -46,7 +45,6 @@ export default function SCWalletScreen() {
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [withdrawMethod, setWithdrawMethod] = useState<"upi" | "bank">("upi");
   const [showWithdraw, setShowWithdraw] = useState(false);
-  const styles = useScreenStyles();
 
   useEffect(() => {
     loadWallet();
@@ -102,15 +100,13 @@ export default function SCWalletScreen() {
   if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
   if (!wallet) return null;
 
-  const totalEarnings = transactions.reduce((sum, t) => t.type === "credit" ? sum + t.amount : sum, 0);
-
   return (
     <View style={styles.container}>
       <FlatList
         data={[{}]}
         keyExtractor={(_: unknown, i: number) => String(i)}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        renderItem={() => renderWalletContent(wallet, transactions, withdrawals)}
+        renderItem={() => renderWalletContent(wallet, transactions, withdrawals, styles)}
         contentContainerStyle={styles.listContent}
       />
 
@@ -192,7 +188,7 @@ function renderWalletContent(wallet: Wallet, transactions: Transaction[], withdr
       <Spacer height={theme.spacing.sm} />
       <FlatList
         data={transactions}
-        keyExtractor={(item) => item.createdAt}
+        keyExtractor={(item: Transaction) => item.createdAt}
         renderItem={({ item }: { item: Transaction }) => (
           <View style={styles.txnRow}>
             <View>
@@ -216,7 +212,7 @@ function renderWalletContent(wallet: Wallet, transactions: Transaction[], withdr
       <Spacer height={theme.spacing.sm} />
       <FlatList
         data={withdrawals}
-        keyExtractor={(item) => item._id}
+        keyExtractor={(item: WithdrawalRequest) => item._id}
         renderItem={({ item }: { item: WithdrawalRequest }) => (
           <View style={styles.withdrawRow}>
             <View>
@@ -295,6 +291,7 @@ const styles = {
     ...theme.shadow.md,
   },
   modalActions: { flexDirection: "row", gap: theme.spacing.sm, marginTop: theme.spacing.md },
+  buttonFull: { marginTop: theme.spacing.md },
 } as const;
 
 type StatItemProps = { label: string; value: string };

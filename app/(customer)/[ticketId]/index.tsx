@@ -8,7 +8,6 @@ import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator } from "react-native";
 import { Button, Chip, Text, Spacer, Card } from "@/components";
 import { theme } from "@/theme";
-import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 interface Ticket {
@@ -30,7 +29,6 @@ interface Ticket {
 export default function TicketDetailScreen() {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(true);
-  const styles = useScreenStyles();
 
   useEffect(() => {
     loadTicket();
