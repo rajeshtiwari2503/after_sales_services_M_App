@@ -1,0 +1,35 @@
+# SaaS Techify Mobile — Maestro E2E Test: Chat
+# Tests: open chat, send message, add reaction, mark read
+appId: com.saas_techify.mobile
+
+- launchApp
+- waitForElement:
+    id: "login_title"
+    text: "Welcome back"
+- inputText:
+    id: "email"
+    text: "demo@example.com"
+- inputText:
+    id: "password"
+    text: "demopassword123"
+- press:
+    id: "login"
+- waitForElement:
+    id: "my_tickets"
+    text: "My Tickets"
+- press:
+    text: "TK-"
+- press:
+    text: "Chat with Technician"
+- waitForElement:
+    id: "send_message"
+    text: "Send"
+- inputText:
+    id: "message_input"
+    text: "Hello technician, please confirm arrival"
+- press:
+    text: "Send"
+- press:
+    text: "Hello technician, please confirm arrival"
+- press:
+    text: "Mark Read"

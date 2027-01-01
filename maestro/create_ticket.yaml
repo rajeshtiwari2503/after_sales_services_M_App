@@ -1,0 +1,48 @@
+# SaaS Techify Mobile — Maestro E2E Test: Create Ticket with Photo
+# Tests: create new ticket, select category/product/fault, attach photo, submit
+appId: com.saas_techify.mobile
+
+- launchApp
+- waitForElement:
+    id: "login_title"
+    text: "Welcome back"
+- inputText:
+    id: "email"
+    text: "demo@example.com"
+- inputText:
+    id: "password"
+    text: "demopassword123"
+- press:
+    id: "login"
+- waitForElement:
+    id: "my_tickets"
+    text: "My Tickets"
+- press:
+    id: "new_ticket"
+- waitForElement:
+    id: "new_ticket"
+    text: "New Ticket"
+- press:
+    text: "Home Appliances"
+- waitForElement:
+    id: "product"
+    text: "Product"
+- press:
+    text: "Refrigerator 250L"
+- waitForElement:
+    id: "fault"
+    text: "Fault"
+- press:
+    text: "Not cooling"
+- press:
+    text: "High"
+- inputText:
+    id: "description"
+    text: "Test ticket created via Maestro E2E - refrigerator not cooling properly"
+- press:
+    text: "+"
+- press:
+    text: "Create Ticket"
+- waitForElement:
+    id: "TK-"
+    textContains: "TK-"

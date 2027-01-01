@@ -1,0 +1,19 @@
+# SaaS Techify Mobile — Maestro E2E Test Configuration
+appId: com.saas_techify.mobile
+device:
+  - type: android
+    emulator: true
+  - type: ios
+    simulator: true
+
+flows:
+  - login: maestro/login.yaml
+  - create_ticket: maestro/create_ticket.yaml
+  - technician_job: maestro/technician_job.yaml
+  - chat: maestro/chat.yaml
+  - forgot_password: maestro/forgot_password.yaml
+  - withdrawal: maestro/withdrawal.yaml
+
+env:
+  API_URL: http://localhost:3000
+  APP_ENV: test

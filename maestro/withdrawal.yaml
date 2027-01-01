@@ -1,0 +1,38 @@
+# SaaS Techify Mobile — Maestro E2E Test: Withdrawal Request (Service Center)
+# Tests: login as SC operator, go to wallet, request withdrawal
+appId: com.saas_techify.mobile
+
+- launchApp
+- waitForElement:
+    id: "login_title"
+    text: "Welcome back"
+- inputText:
+    id: "email"
+    text: "sc@example.com"
+- inputText:
+    id: "password"
+    text: "scpassword123"
+- press:
+    id: "login"
+- waitForElement:
+    id: "my_tickets"
+    text: "My Tickets"
+- press:
+    text: "Wallet"
+- waitForElement:
+    id: "wallet_balance"
+    textContains: "Wallet Balance"
+- press:
+    text: "Request Withdrawal"
+- waitForElement:
+    id: "withdrawal_request"
+    text: "Withdrawal Request"
+- inputText:
+    id: "amount"
+    text: "500"
+- press:
+    text: "UPI"
+- press:
+    text: "Request Withdrawal"
+- waitForElement:
+    text: "Withdrawal request submitted"

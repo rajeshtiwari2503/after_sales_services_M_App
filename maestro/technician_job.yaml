@@ -1,0 +1,63 @@
+# SaaS Techify Mobile — Maestro E2E Test: Technician Full OTP Job
+# Tests: claim job, arrival OTP, work form, completion OTP, job resolved
+appId: com.saas_techify.mobile
+
+- launchApp
+- waitForElement:
+    id: "login_title"
+    text: "Welcome back"
+- inputText:
+    id: "email"
+    text: "tech@example.com"
+- inputText:
+    id: "password"
+    text: "techpassword123"
+- press:
+    id: "login"
+- waitForElement:
+    id: "my_jobs"
+    text: "My Jobs"
+- press:
+    text: "Claim Job"
+- waitForElement:
+    id: "arrival_otp"
+    text: "Arrival Confirmation"
+- press:
+    text: "Request Arrival OTP"
+- waitForElement:
+    id: "enter_otp"
+    text: "Enter OTP"
+- inputText:
+    id: "otp"
+    text: "123456"
+- press:
+    text: "Verify Arrival"
+- waitForElement:
+    id: "work_done"
+    text: "Work Done Description"
+- inputText:
+    id: "work_done"
+    text: "Replaced heating element and tested unit"
+- press:
+    text: "+ Add Part"
+- inputText:
+    id: "part_name"
+    text: "Heating Element"
+- inputText:
+    id: "quantity"
+    text: "1"
+- press:
+    text: "Save Work Details"
+- press:
+    text: "Request Completion OTP"
+- waitForElement:
+    id: "completion_otp"
+    text: "Completion Confirmation"
+- inputText:
+    id: "otp"
+    text: "123456"
+- press:
+    text: "Verify Completion"
+- waitForElement:
+    id: "job_completed"
+    text: "Job Completed!"

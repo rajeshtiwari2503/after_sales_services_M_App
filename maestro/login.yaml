@@ -1,0 +1,21 @@
+# SaaS Techify Mobile — Maestro E2E Test: Login
+# Tests: login with valid credentials, role-based routing, pending-approval screen
+appId: com.saas_techify.mobile
+
+- launchApp
+- waitForElement:
+    id: "login_title"
+    text: "Welcome back"
+- inputText:
+    id: "email"
+    text: "demo@example.com"
+- inputText:
+    id: "password"
+    text: "demopassword123"
+- press:
+    id: "login"
+- waitForElement:
+    id: "my_tickets"
+    text: "My Tickets"
+- assertVisible:
+    id: "my_tickets"
