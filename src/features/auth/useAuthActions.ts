@@ -47,6 +47,8 @@ export function useAuthActions() {
         const { token, user } = await getAuthRepository().login(input);
         await setToken(token);
         setSession(token, user as import("@/store/auth").User);
+        // Register device token for push notifications
+        await useAuthStore.getState().registerDeviceToken();
         return { success: true, user };
       } catch (error) {
         return { success: false, error };

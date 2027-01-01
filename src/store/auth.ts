@@ -9,7 +9,10 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import * as SecureStore from "expo-secure-store";
+import * as Notifications from "expo-notifications";
+import { Platform } from "react-native";
 import { Role, ROUTE_GROUPS, isPendingApprovalRole } from "@/lib/config";
+import { ApiClient } from "@/lib/api/client";
 
 export interface User {
   id: string;
@@ -34,6 +37,7 @@ interface AuthState {
   clearSession: () => void;
   setLoading: (loading: boolean) => void;
   refreshRoute: () => void;
+  registerDeviceToken: () => Promise<void>;
 }
 
 const secureStore = {
@@ -94,6 +98,36 @@ export const useAuthStore = create<AuthState>()(
           isPendingApprovalRole(user.role) && user.isAssigned === false;
         set({ routeGroup, isPendingApproval });
       },
+
+      registerDeviceToken: async () => {
+        try {
+          const { status: existingStatus } =
+            await Notifications.getPermissionsAsync();
+          let finalStatus = existingStatus;
+          if (finalStatus !== "granted") {
+            const { status } = await Notifications.requestPermissionsAsync();
+            finalStatus = status;
+          }
+          if (finalStatus !== "granted") return;
+
+          const token = (await Notifications.getExpoPushTokenAsync()).data;
+          const platform = Platform.OS === "ios" ? "ios" : "android";
+
+          const client = new ApiClient({
+            getToken: async () => {
+              try {
+                return await SecureStore.getItem("techify_auth_token");
+              } catch {
+                return null;
+              }
+            },
+          });
+
+          await client.post("/api/notifications/device-token", { token, platform });
+        } catch {
+          // Device token registration is non-critical
+        }
+      },
     }),
     {
       name: "techify-auth",
@@ -119,5 +153,6 @@ export const useAuth = () => {
     clearSession: store.clearSession,
     setLoading: store.setLoading,
     refreshRoute: store.refreshRoute,
+    registerDeviceToken: store.registerDeviceToken,
   };
 };
