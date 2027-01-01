@@ -4,8 +4,10 @@
  */
 
 import { useState } from "react";
-import { View, ActivityIndicator, Alert } from "react-native";
+import { View, ActivityIndicator, Alert, TextInput } from "react-native";
 import { Button, Text, Spacer, Card, Input } from "@/components";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 
 export default function WarrantyScreen() {
   const [token, setToken] = useState("");
@@ -13,6 +15,7 @@ export default function WarrantyScreen() {
   const [purchaseDate, setPurchaseDate] = useState("");
   const [activated, setActivated] = useState(false);
   const [loading, setLoading] = useState(false);
+  const styles = useScreenStyles();
 
   const activateWarranty = async () => {
     if (!token) {
@@ -20,24 +23,23 @@ export default function WarrantyScreen() {
       return;
     }
     setLoading(true);
-    // Mock: POST /api/warranty-stickers/{token}/activate
     await new Promise((r) => setTimeout(r, 800));
     setLoading(false);
     setActivated(true);
     Alert.alert("Success", "Warranty activated!");
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#4F46E5" />;
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
 
   return (
     <View style={styles.container}>
       <Text variant="heading" color="text" style={styles.title}>
         Warranty
       </Text>
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
 
       <Card style={styles.card}>
-        <Text variant="body" color="textSecondary" style={styles.label}>
+        <Text variant="body" color={theme.colors.textSecondary} style={styles.label}>
           Warranty Token (from QR sticker)
         </Text>
         <Input
@@ -46,8 +48,8 @@ export default function WarrantyScreen() {
           placeholder="Enter token"
           accessibilityLabel="Warranty token"
         />
-        <Spacer height={12} />
-        <Text variant="body" color="textSecondary" style={styles.label}>
+        <Spacer height={theme.spacing.md} />
+        <Text variant="body" color={theme.colors.textSecondary} style={styles.label}>
           Serial Number
         </Text>
         <Input
@@ -56,8 +58,8 @@ export default function WarrantyScreen() {
           placeholder="Enter serial number"
           accessibilityLabel="Serial number"
         />
-        <Spacer height={8} />
-        <Text variant="body" color="textSecondary" style={styles.label}>
+        <Spacer height={theme.spacing.sm} />
+        <Text variant="body" color={theme.colors.textSecondary} style={styles.label}>
           Purchase Date
         </Text>
         <Input
@@ -66,13 +68,13 @@ export default function WarrantyScreen() {
           placeholder="YYYY-MM-DD"
           accessibilityLabel="Purchase date"
         />
-        <Spacer height={16} />
-        <Button title="Activate Warranty" onPress={activateWarranty} loading={loading} />
+        <Spacer height={theme.spacing.md} />
+        <Button title="Activate Warranty" onPress={activateWarranty} loading={loading} style={styles.buttonFull} />
       </Card>
 
       {activated && (
         <View style={styles.card}>
-          <Text variant="body" color="success">✓ Warranty Activated</Text>
+          <Text variant="body" color={theme.colors.success}>✓ Warranty Activated</Text>
         </View>
       )}
     </View>
@@ -80,15 +82,16 @@ export default function WarrantyScreen() {
 }
 
 const styles = {
-  container: { flex: 1, padding: 16, backgroundColor: "#F8FAFC" },
-  title: { fontSize: 20, fontWeight: "bold", marginBottom: 16 },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
+  title: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.bold, marginBottom: theme.spacing.md },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadow.sm,
   },
-  label: { fontSize: 13, fontWeight: "600", color: "#64748B", marginBottom: 6 },
+  label: { fontSize: theme.typography.fontSize.sm, fontWeight: theme.typography.fontWeight.medium, color: theme.colors.textSecondary, marginBottom: theme.spacing.xs },
 } as const;

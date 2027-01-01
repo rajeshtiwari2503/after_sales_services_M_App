@@ -6,6 +6,8 @@
 import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, Alert } from "react-native";
 import { Button, Text, Spacer } from "@/components";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 interface TechnicianStats {
@@ -28,6 +30,7 @@ export default function TechnicianStatsScreen() {
   const [stats, setStats] = useState<TechnicianStats | null>(null);
   const [earnings, setEarnings] = useState<EarningItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const styles = useScreenStyles();
 
   useEffect(() => {
     loadStats();
@@ -35,7 +38,6 @@ export default function TechnicianStatsScreen() {
 
   const loadStats = async () => {
     setLoading(true);
-    // Mock: GET /api/technicians/stats
     setTimeout(() => {
       setStats({
         assigned: 3,
@@ -55,7 +57,7 @@ export default function TechnicianStatsScreen() {
 
   const totalEarnings = earnings.reduce((sum, e) => sum + e.amount, 0);
 
-  if (loading) return <ActivityIndicator size="large" color="#4F46E5" />;
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
   if (!stats) return null;
 
   return (
@@ -63,7 +65,7 @@ export default function TechnicianStatsScreen() {
       <Text variant="heading" color="text" style={styles.title}>
         {i18n.t("performance")}
       </Text>
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
 
       <View style={styles.statsRow}>
         <StatCard label="Jobs Today" value={stats.assigned.toString()} color="primary" />
@@ -74,95 +76,96 @@ export default function TechnicianStatsScreen() {
         <StatCard label="Pending Parts" value={stats.pendingParts.toString()} color="error" />
       </View>
 
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
       <View style={styles.card}>
         <Text variant="heading" color="text" style={styles.sectionTitle}>
           {i18n.t("earnings")}
         </Text>
-        <Spacer height={8} />
-        <Text variant="body" color="success" style={styles.balance}>
+        <Spacer height={theme.spacing.sm} />
+        <Text variant="body" color={theme.colors.success} style={styles.balance}>
           ₹{totalEarnings.toLocaleString("en-IN")}
         </Text>
-        <Text variant="caption" color="textMuted" style={styles.caption}>
+        <Text variant="caption" color={theme.colors.textSecondary} style={styles.caption}>
           Total earnings this month
         </Text>
-        <Spacer height={12} />
-        <FlatList<EarningItem>
+        <Spacer height={theme.spacing.md} />
+        <FlatList
           data={earnings}
           keyExtractor={(item: EarningItem) => item.id}
           renderItem={({ item }: { item: EarningItem }) => (
-          <View style={styles.earningRow}>
-            <View>
-              <Text variant="body" color="text">{item.ticketNumber}</Text>
-              <Text variant="caption" color="textMuted">{new Date(item.date).toLocaleDateString()}</Text>
+            <View style={styles.earningRow}>
+              <View>
+                <Text variant="body" color={theme.colors.text}>{item.ticketNumber}</Text>
+                <Text variant="caption" color={theme.colors.textMuted}>{new Date(item.date).toLocaleDateString()}</Text>
+              </View>
+              <Text variant="body" color={item.status === "paid" ? theme.colors.success : theme.colors.warning}>
+                ₹{item.amount.toLocaleString("en-IN")}
+              </Text>
             </View>
-            <Text variant="body" color={item.status === "paid" ? "success" : "warning"}>
-              ₹{item.amount.toLocaleString("en-IN")}
-            </Text>
-          </View>
-        )}
+          )}
           contentContainerStyle={styles.listContent}
         />
       </View>
 
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
       <Button title="Toggle Availability" onPress={() => Alert.alert("Coming soon", "Availability toggle screen")} style={styles.btn} />
     </View>
   );
 }
 
 const styles = {
-  container: { flex: 1, padding: 16, backgroundColor: "#F8FAFC" },
-  title: { fontSize: 20, fontWeight: "bold", marginBottom: 16 },
-  statsRow: { flexDirection: "row", gap: 12, marginBottom: 16 },
-  sectionTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
-  balance: { fontSize: 32, fontWeight: "bold" },
-  caption: { fontSize: 13, color: "#64748B", marginBottom: 12 },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
+  title: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.bold, marginBottom: theme.spacing.md },
+  statsRow: { flexDirection: "row", gap: theme.spacing.md, marginBottom: theme.spacing.md },
+  sectionTitle: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.semibold, color: theme.colors.text, marginBottom: theme.spacing.md },
+  balance: { fontSize: theme.typography.fontSize.xxxl, fontWeight: theme.typography.fontWeight.bold, color: theme.colors.success },
+  caption: { fontSize: theme.typography.fontSize.sm, color: theme.colors.textSecondary, marginBottom: theme.spacing.md },
   earningRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 10,
+    paddingVertical: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: theme.colors.divider,
   },
-  listContent: { paddingBottom: 24 },
-  btn: { marginTop: 8 },
+  listContent: { paddingBottom: theme.spacing.xxl },
+  btn: { marginTop: theme.spacing.md },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    ...theme.shadow.sm,
   },
   statCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    padding: 16,
+    padding: theme.spacing.md,
     flex: 1,
     minWidth: 150,
+    ...theme.shadow.sm,
   },
-  statLabel: { marginBottom: 4 },
-  statValue: { fontSize: 24, fontWeight: "bold" },
+  statLabel: { marginBottom: theme.spacing.xs },
+  statValue: { fontSize: theme.typography.fontSize.xxl, fontWeight: theme.typography.fontWeight.bold },
 } as const;
 
 type StatCardProps = { label: string; value: string; color: "primary" | "success" | "warning" | "error" };
 function StatCard({ label, value, color }: StatCardProps) {
   const colorMap: Record<string, string> = {
-    primary: "#4F46E5",
-    success: "#22C55E",
-    warning: "#F59E0B",
-    error: "#EF4444",
+    primary: theme.colors.primary,
+    success: theme.colors.success,
+    warning: theme.colors.warning,
+    error: theme.colors.error,
   };
   return (
     <View style={[styles.statCard, { borderColor: colorMap[color] }]}>
-      <Text variant="caption" color="textMuted" style={styles.statLabel}>
+      <Text variant="caption" color={theme.colors.textSecondary} style={styles.statLabel}>
         {label}
       </Text>
-      <Text variant="heading" color={colorMap[color] as "primary" | "success" | "warning" | "error"} style={styles.statValue}>
+      <Text variant="heading" color={colorMap[color] as any} style={styles.statValue}>
         {value}
       </Text>
     </View>
   );
 }
-

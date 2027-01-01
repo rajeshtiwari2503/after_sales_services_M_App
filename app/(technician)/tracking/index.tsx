@@ -5,8 +5,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import { View, ActivityIndicator, Switch, Text } from "react-native";
-import { Button, Chip, Card, Spacer } from "@/components";
+import { Button, Chip, Card } from "@/components";
 import * as Location from "expo-location";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 
 export default function TrackingScreen() {
   const [tracking, setTracking] = useState(false);
@@ -15,6 +17,7 @@ export default function TrackingScreen() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const watchId = useRef<Location.LocationSubscription | null>(null);
+  const styles = useScreenStyles();
 
   useEffect(() => {
     setLoading(false);
@@ -70,7 +73,7 @@ export default function TrackingScreen() {
     setSending(false);
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#4F46E5" />;
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
 
   return (
     <View style={styles.container}>
@@ -78,9 +81,9 @@ export default function TrackingScreen() {
         <Text variant="heading" color="text">
           Live Location Tracking
         </Text>
-        <Spacer height={12} />
+        <Spacer height={theme.spacing.md} />
         <View style={styles.toggleRow}>
-          <Text variant="body" color="text">
+          <Text variant="body" color={theme.colors.text}>
             Track location while job is active
           </Text>
           <Switch value={tracking} onValueChange={(v: boolean) => (v ? startTracking() : stopTracking())} />
@@ -88,13 +91,13 @@ export default function TrackingScreen() {
         {tracking && (
           <View style={styles.statusRow}>
             <Chip color="success">Tracking Active</Chip>
-            <Text variant="caption" color="textMuted" style={styles.caption}>
+            <Text variant="caption" color={theme.colors.textSecondary} style={styles.caption}>
               Updates every 30 seconds. Stops on job completion.
             </Text>
           </View>
         )}
         {!tracking && (
-          <Text variant="caption" color="textMuted" style={styles.caption}>
+          <Text variant="caption" color={theme.colors.textSecondary} style={styles.caption}>
             Location is only shared when you are on an active job.
           </Text>
         )}
@@ -102,11 +105,11 @@ export default function TrackingScreen() {
 
       {location && (
         <Card style={styles.card}>
-          <Text variant="body" color="text" style={styles.sectionTitle}>
+          <Text variant="body" color={theme.colors.text} style={styles.sectionTitle}>
             Current Location
           </Text>
-          <Spacer height={8} />
-          <Text variant="body" color="textSecondary">
+          <Spacer height={theme.spacing.sm} />
+          <Text variant="body" color={theme.colors.textSecondary}>
             {location.latitude.toFixed(6)}, {location.longitude.toFixed(6)}
           </Text>
         </Card>
@@ -114,38 +117,41 @@ export default function TrackingScreen() {
 
       {error && (
         <View style={styles.errorBanner}>
-          <Text variant="caption" color="error">{error}</Text>
+          <Text variant="caption" color={theme.colors.error}>{error}</Text>
         </View>
       )}
 
-      <Spacer height={20} />
+      <Spacer height={theme.spacing.md} />
       <Button
         title={tracking ? "Stop Tracking" : "Start Tracking"}
         onPress={tracking ? stopTracking : startTracking}
         loading={sending}
+        style={styles.buttonFull}
       />
     </View>
   );
 }
 
 const styles = {
-  container: { flex: 1, padding: 16, backgroundColor: "#F8FAFC" },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadow.sm,
   },
   toggleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  statusRow: { flexDirection: "row", gap: 8, marginTop: 8 },
-  sectionTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
-  caption: { fontSize: 13, color: "#64748B" },
+  statusRow: { flexDirection: "row", gap: theme.spacing.sm, marginTop: theme.spacing.sm },
+  sectionTitle: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.semibold, color: theme.colors.text, marginBottom: theme.spacing.md },
+  caption: { fontSize: theme.typography.fontSize.sm, color: theme.colors.textSecondary },
   errorBanner: {
-    backgroundColor: "#FEE2E2",
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 12,
+    backgroundColor: theme.colors.error + "15",
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    marginTop: theme.spacing.md,
   },
+  buttonFull: { marginTop: theme.spacing.md },
 } as const;

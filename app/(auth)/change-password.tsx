@@ -4,12 +4,14 @@
  */
 
 import { useState } from "react";
+import { View } from "react-native";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button, Input, Text, Spacer } from "@/components";
-import { View as RNView } from "react-native";
 import { useAuthActions } from "@/features/auth/useAuthActions";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 const schema = z.object({
@@ -22,6 +24,7 @@ type FormData = z.infer<typeof schema>;
 export default function ChangePasswordScreen() {
   const { changePassword } = useAuthActions();
   const [serverError, setServerError] = useState<string | null>(null);
+  const styles = useScreenStyles();
 
   const {
     register,
@@ -47,53 +50,45 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <RNView style={styles.container}>
-      <Text variant="heading" color="text" style={styles.heading}>
-        {i18n.t("change_password")}
-      </Text>
-      <Spacer height={24} />
-      <Input
-        label={i18n.t("current_password")}
-        placeholder="••••••••"
-        value={currentValue}
-        onChangeText={((register("currentPassword").onChange as unknown) as (text: string) => void)}
-        error={errors.currentPassword?.message}
-        secureTextEntry
-        accessibilityLabel={i18n.t("current_password")}
-      />
-      <Spacer height={16} />
-      <Input
-        label={i18n.t("new_password")}
-        placeholder="••••••••"
-        value={newValue}
-        onChangeText={((register("newPassword").onChange as unknown) as (text: string) => void)}
-        error={errors.newPassword?.message}
-        secureTextEntry
-        accessibilityLabel={i18n.t("new_password")}
-      />
-      <Spacer height={12} />
-      {serverError && (
-        <RNView style={styles.errorBanner}>
-          <Text variant="caption" color="error">{serverError}</Text>
-        </RNView>
-      )}
-      <Spacer height={20} />
-      <Button
-        title={i18n.t("change_password")}
-        onPress={handleSubmit(onSubmit)}
-        accessibilityLabel={i18n.t("change_password")}
-      />
-    </RNView>
+    <View style={styles.container}>
+      <View style={styles.authCard}>
+        <Text variant="heading" color="text" style={styles.heading}>
+          {i18n.t("change_password")}
+        </Text>
+        <Spacer height={theme.spacing.md} />
+        <Input
+          label={i18n.t("current_password")}
+          placeholder="••••••••"
+          value={currentValue}
+          onChangeText={(t: string) => register("currentPassword").onChange(t as unknown as { target: { value: string } })}
+          error={errors.currentPassword?.message}
+          secureTextEntry
+          accessibilityLabel={i18n.t("current_password")}
+        />
+        <Spacer height={theme.spacing.md} />
+        <Input
+          label={i18n.t("new_password")}
+          placeholder="••••••••"
+          value={newValue}
+          onChangeText={(t: string) => register("newPassword").onChange(t as unknown as { target: { value: string } })}
+          error={errors.newPassword?.message}
+          secureTextEntry
+          accessibilityLabel={i18n.t("new_password")}
+        />
+        <Spacer height={theme.spacing.sm} />
+        {serverError && (
+          <View style={styles.errorBanner}>
+            <Text variant="caption" color={theme.colors.error}>{serverError}</Text>
+          </View>
+        )}
+        <Spacer height={theme.spacing.md} />
+        <Button
+          title={i18n.t("change_password")}
+          onPress={handleSubmit(onSubmit)}
+          accessibilityLabel={i18n.t("change_password")}
+          style={styles.buttonFull}
+        />
+      </View>
+    </View>
   );
 }
-
-const styles = {
-  container: { flex: 1, padding: 20, justifyContent: "center" },
-  heading: { fontSize: 24, fontWeight: "bold", marginBottom: 8 },
-  errorBanner: {
-    backgroundColor: "#FEE2E2",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 16,
-  },
-} as const;

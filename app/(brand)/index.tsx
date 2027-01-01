@@ -6,6 +6,8 @@
 import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, Alert } from "react-native";
 import { Button, Chip, Text, Spacer, Card } from "@/components";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 
 interface Ticket {
   id: string;
@@ -19,6 +21,7 @@ interface Ticket {
 export default function BrandDashboardScreen() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
+  const styles = useScreenStyles();
 
   useEffect(() => {
     loadTickets();
@@ -35,25 +38,25 @@ export default function BrandDashboardScreen() {
     }, 600);
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#4F46E5" />;
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
 
   return (
     <View style={styles.container}>
       <Text variant="heading" color="text" style={styles.title}>
         Brand Dashboard
       </Text>
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
 
       <View style={styles.kpiRow}>
         <KPICard label="Open Tickets" value="2" color="primary" />
         <KPICard label="Resolved" value="12" color="success" />
       </View>
 
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
       <Text variant="heading" color="text" style={styles.sectionTitle}>
         Recent Tickets
       </Text>
-      <Spacer height={8} />
+      <Spacer height={theme.spacing.sm} />
       <FlatList<Ticket>
         data={tickets}
         keyExtractor={(item: Ticket) => item.id}
@@ -61,28 +64,28 @@ export default function BrandDashboardScreen() {
           <View style={styles.card}>
             <View style={styles.ticketRow}>
               <View>
-                <Text variant="body" color="text" style={styles.ticketTitle}>
+                <Text variant="body" color={theme.colors.text} style={styles.ticketTitle}>
                   {item.ticketNumber} — {item.title}
                 </Text>
-                <Text variant="caption" color="textSecondary">{item.customerName}</Text>
+                <Text variant="caption" color={theme.colors.textSecondary}>{item.customerName}</Text>
               </View>
               <Chip color={item.status === "open" ? "primary" : "success"}>{item.status}</Chip>
             </View>
-            <Spacer height={8} />
+            <Spacer height={theme.spacing.sm} />
             <Button title="Assign" variant="outline" onPress={() => Alert.alert("Coming soon", "Assign screen")} style={styles.assignBtn} />
           </View>
         )}
         contentContainerStyle={styles.listContent}
       />
 
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
       <Card style={styles.card}>
-        <Text variant="body" color="textSecondary" style={styles.sectionTitle}>
+        <Text variant="body" color={theme.colors.textSecondary} style={styles.sectionTitle}>
           Service Centers
         </Text>
-        <Spacer height={8} />
+        <Spacer height={theme.spacing.sm} />
         <Button title="Manage Service Centers" onPress={() => Alert.alert("Coming soon", "SC management screen")} />
-        <Spacer height={8} />
+        <Spacer height={theme.spacing.sm} />
         <Button title="Products & Categories" variant="outline" onPress={() => Alert.alert("Coming soon", "Catalog screen")} />
       </Card>
     </View>
@@ -90,44 +93,46 @@ export default function BrandDashboardScreen() {
 }
 
 const styles = {
-  container: { flex: 1, padding: 16, backgroundColor: "#F8FAFC" },
-  title: { fontSize: 20, fontWeight: "bold", marginBottom: 16 },
-  kpiRow: { flexDirection: "row", gap: 12, marginBottom: 16 },
-  sectionTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
+  title: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.bold, marginBottom: theme.spacing.md },
+  kpiRow: { flexDirection: "row", gap: theme.spacing.md, marginBottom: theme.spacing.md },
+  sectionTitle: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.semibold, color: theme.colors.text, marginBottom: theme.spacing.md },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadow.sm,
   },
   ticketRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  ticketTitle: { fontSize: 16, fontWeight: "600", marginBottom: 4 },
-  assignBtn: { alignSelf: "flex-start", marginTop: 8 },
-  listContent: { paddingBottom: 24 },
+  ticketTitle: { fontSize: theme.typography.fontSize.md, fontWeight: theme.typography.fontWeight.semibold, marginBottom: theme.spacing.xs },
+  assignBtn: { alignSelf: "flex-start", marginTop: theme.spacing.sm },
+  listContent: { paddingBottom: theme.spacing.xxl },
   kpiCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    padding: 16,
+    padding: theme.spacing.lg,
     flex: 1,
     minWidth: 150,
+    ...theme.shadow.sm,
   },
-  kpiValue: { fontSize: 24, fontWeight: "bold" },
+  kpiValue: { fontSize: theme.typography.fontSize.xxl, fontWeight: theme.typography.fontWeight.bold },
 } as const;
 
 type KPICardProps = { label: string; value: string | number; color: "primary" | "success" | "warning" | "error" };
 function KPICard({ label, value, color }: KPICardProps) {
   const colorMap: Record<string, string> = {
-    primary: "#4F46E5",
-    success: "#22C55E",
-    warning: "#F59E0B",
-    error: "#EF4444",
+    primary: theme.colors.primary,
+    success: theme.colors.success,
+    warning: theme.colors.warning,
+    error: theme.colors.error,
   };
   return (
     <View style={[styles.kpiCard, { borderColor: colorMap[color] }]}>
-      <Text variant="caption" color="textMuted">{label}</Text>
+      <Text variant="caption" color={theme.colors.textSecondary}>{label}</Text>
       <Text variant="heading" color={colorMap[color] as any} style={styles.kpiValue}>
         {value}
       </Text>

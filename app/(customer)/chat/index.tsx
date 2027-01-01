@@ -8,6 +8,8 @@ import { useState, useEffect, useRef } from "react";
 import { View, FlatList, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, TouchableOpacity } from "react-native";
 import { Button, Chip, Text } from "@/components";
 import { useAuth } from "@/store/auth";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 
 interface Message {
   _id: string;
@@ -32,6 +34,7 @@ export default function ChatScreen() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const pollInterval = useRef<NodeJS.Timeout | null>(null);
+  const styles = useScreenStyles();
 
   useEffect(() => {
     loadMessages();
@@ -109,7 +112,7 @@ export default function ChatScreen() {
     );
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#4F46E5" />;
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
 
   return (
     <View style={styles.container}>
@@ -119,16 +122,16 @@ export default function ChatScreen() {
         renderItem={({ item }: { item: Message }) => (
           <View style={[styles.messageBubble, item.senderId === (user?.id || "") && styles.messageMine]}>
             <View style={styles.messageHeader}>
-              <Text variant="caption" color="textMuted">
+              <Text variant="caption" color={theme.colors.textMuted}>
                 {item.senderName}
               </Text>
               {item.senderRole !== (user?.role || "") && (
                 <Chip color="primary" style={styles.roleChip}>{item.senderRole}</Chip>
               )}
             </View>
-            <Text variant="body" color="text">{item.content}</Text>
+            <Text variant="body" color={theme.colors.text}>{item.content}</Text>
             <View style={styles.messageFooter}>
-              <Text variant="caption" color="textMuted">
+              <Text variant="caption" color={theme.colors.textMuted}>
                 {new Date(item.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               </Text>
               <View style={styles.reactions}>
@@ -157,33 +160,33 @@ export default function ChatScreen() {
 }
 
 const styles = {
-  container: { flex: 1, backgroundColor: "#F8FAFC" },
-  listContent: { padding: 12 },
+  container: { flex: 1, backgroundColor: theme.colors.background },
+  listContent: { padding: theme.spacing.md },
   messageBubble: {
     maxWidth: "85%",
-    padding: 12,
-    borderRadius: 12,
-    marginVertical: 4,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    marginVertical: theme.spacing.xs,
     alignSelf: "flex-start",
   },
   messageMine: {
-    backgroundColor: "#E0E7FF",
+    backgroundColor: theme.colors.primaryLight,
     alignSelf: "flex-end",
   },
-  messageHeader: { flexDirection: "row", gap: 6, marginBottom: 4 },
-  roleChip: { paddingHorizontal: 4, paddingVertical: 1 },
-  messageFooter: { flexDirection: "row", justifyContent: "space-between", marginTop: 4 },
-  reactions: { flexDirection: "row", gap: 4 },
-  inputBar: { flexDirection: "row", padding: 10, borderTopWidth: 1, borderColor: "#E2E8F0", backgroundColor: "#FFFFFF" },
-  input: { flex: 1, borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 24, paddingHorizontal: 16, paddingVertical: 10, color: "#0F172A", minHeight: 44 },
-  sendButton: { marginLeft: 8 },
-  reactionChip: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 12, backgroundColor: "#F1F5F9", borderWidth: 1, borderColor: "#CBD5E1" },
+  messageHeader: { flexDirection: "row", gap: theme.spacing.sm, marginBottom: theme.spacing.xs },
+  roleChip: { paddingHorizontal: theme.spacing.xs, paddingVertical: theme.spacing.xs },
+  messageFooter: { flexDirection: "row", justifyContent: "space-between", marginTop: theme.spacing.xs },
+  reactions: { flexDirection: "row", gap: theme.spacing.xs },
+  inputBar: { flexDirection: "row", padding: theme.spacing.md, borderTopWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
+  input: { flex: 1, borderWidth: 1, borderColor: theme.colors.slate_300, borderRadius: theme.radius.md, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, color: theme.colors.text, minHeight: 56 },
+  sendButton: { marginLeft: theme.spacing.sm },
+  reactionChip: { paddingHorizontal: theme.spacing.sm, paddingVertical: theme.spacing.xs },
 } as const;
 
 function ReactionChip({ emoji, onPress }: { emoji: string; onPress: () => void }) {
   return (
     <TouchableOpacity style={styles.reactionChip} onPress={onPress}>
-      <Text variant="caption" color="text">{emoji}</Text>
+      <Text variant="caption" color={theme.colors.text}>{emoji}</Text>
     </TouchableOpacity>
   );
 }

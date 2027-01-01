@@ -6,6 +6,8 @@
 import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, Alert, Linking } from "react-native";
 import { Button, Chip, Text, Spacer } from "@/components";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 interface Invoice {
@@ -19,6 +21,7 @@ interface Invoice {
 export default function InvoicesScreen() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
+  const styles = useScreenStyles();
 
   useEffect(() => {
     loadInvoices();
@@ -26,7 +29,6 @@ export default function InvoicesScreen() {
 
   const loadInvoices = async () => {
     setLoading(true);
-    // Mock: GET /api/billing/invoices
     setTimeout(() => {
       setInvoices([
         { id: "inv1", invoiceNumber: "INV-2024-001", amount: 4500, status: "pending", dueDate: "15 Jan 2025" },
@@ -41,14 +43,14 @@ export default function InvoicesScreen() {
     Linking.openURL(`upi://pay?pa=merchant@upi&pn=Techify&am=${invoice.amount}&tn=Invoice ${invoice.invoiceNumber}`);
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#4F46E5" />;
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
 
   return (
     <View style={styles.container}>
       <Text variant="heading" color="text" style={styles.title}>
         {i18n.t("invoices")}
       </Text>
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
 
       <FlatList<Invoice>
         data={invoices}
@@ -57,18 +59,18 @@ export default function InvoicesScreen() {
           <View style={styles.card}>
             <View style={styles.invoiceRow}>
               <View>
-                <Text variant="body" color="text" style={styles.invTitle}>
+                <Text variant="body" color={theme.colors.text} style={styles.invTitle}>
                   {item.invoiceNumber}
                 </Text>
-                <Text variant="caption" color="textMuted">
+                <Text variant="caption" color={theme.colors.textMuted}>
                   Due: {item.dueDate}
                 </Text>
               </View>
-              <Text variant="body" color={item.status === "paid" ? "success" : "error"} style={styles.amount}>
+              <Text variant="body" color={item.status === "paid" ? theme.colors.success : theme.colors.error} style={styles.amount}>
                 ₹{item.amount.toLocaleString("en-IN")}
               </Text>
             </View>
-            <Spacer height={12} />
+            <Spacer height={theme.spacing.sm} />
             <View style={styles.statusRow}>
               <Chip color={item.status === "paid" ? "success" : "warning"}>{item.status}</Chip>
               {item.status !== "paid" && (
@@ -84,19 +86,20 @@ export default function InvoicesScreen() {
 }
 
 const styles = {
-  container: { flex: 1, padding: 16, backgroundColor: "#F8FAFC" },
-  title: { fontSize: 20, fontWeight: "bold", marginBottom: 16 },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
+  title: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.bold, marginBottom: theme.spacing.md },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadow.sm,
   },
   invoiceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  invTitle: { fontSize: 16, fontWeight: "600", marginBottom: 2 },
-  amount: { fontSize: 18, fontWeight: "bold" },
-  statusRow: { flexDirection: "row", gap: 8, marginTop: 12 },
-  listContent: { paddingBottom: 24 },
+  invTitle: { fontSize: theme.typography.fontSize.md, fontWeight: theme.typography.fontWeight.semibold, marginBottom: theme.spacing.xs },
+  amount: { fontSize: theme.typography.fontSize.xl, fontWeight: theme.typography.fontWeight.bold },
+  statusRow: { flexDirection: "row", gap: theme.spacing.sm, marginTop: theme.spacing.sm },
+  listContent: { paddingBottom: theme.spacing.xxl },
 } as const;

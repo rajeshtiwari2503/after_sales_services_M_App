@@ -6,6 +6,8 @@
 import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, RefreshControl, Alert, TextInput, TouchableOpacity } from "react-native";
 import { Button, Chip, Text, Spacer } from "@/components";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 interface Ticket {
@@ -17,9 +19,7 @@ interface Ticket {
   customerName: string;
   product: string;
   fault: string;
-  serviceCenterId?: string;
   technicianId?: string;
-  createdAt: string;
 }
 
 interface Technician {
@@ -27,8 +27,6 @@ interface Technician {
   name: string;
   employeeId: string;
 }
-
-type ColorKey = keyof typeof import("@/theme").theme.colors;
 
 export default function ServiceCenterTicketsScreen() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -39,6 +37,7 @@ export default function ServiceCenterTicketsScreen() {
   const [assignTechId, setAssignTechId] = useState<string>("");
   const [assignModalVisible, setAssignModalVisible] = useState(false);
   const [selectedTicketForAssign, setSelectedTicketForAssign] = useState<Ticket | null>(null);
+  const styles = useScreenStyles();
 
   useEffect(() => {
     loadData();
@@ -46,33 +45,11 @@ export default function ServiceCenterTicketsScreen() {
 
   const loadData = async () => {
     setLoading(true);
-    // Mock: GET /api/tickets (SC-scoped)
     setTimeout(() => {
       setTickets([
-        {
-          id: "t1",
-          ticketNumber: "TK-3001",
-          title: "AC not cooling",
-          status: "open",
-          priority: "high",
-          customerName: "Priya Singh",
-          product: "Split AC 1.5T",
-          fault: "Not cooling",
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: "t2",
-          ticketNumber: "TK-3002",
-          title: "Water heater leaking",
-          status: "open",
-          priority: "medium",
-          customerName: "Amit Kumar",
-          product: "Water Heater 25L",
-          fault: "Water leaking",
-          createdAt: new Date().toISOString(),
-        },
+        { id: "t1", ticketNumber: "TK-3001", title: "AC not cooling", status: "open", priority: "high", customerName: "Priya Singh", product: "Split AC 1.5T", fault: "Not cooling" },
+        { id: "t2", ticketNumber: "TK-3002", title: "Water heater leaking", status: "open", priority: "medium", customerName: "Amit Kumar", product: "Water Heater 25L", fault: "Water leaking" },
       ]);
-      // Mock technicians
       setTechnicians([
         { id: "tech1", name: "Rahul Sharma", employeeId: "EMP-123456" },
         { id: "tech2", name: "Vikram Singh", employeeId: "EMP-789012" },
@@ -100,7 +77,6 @@ export default function ServiceCenterTicketsScreen() {
 
   const assignTechnician = async () => {
     if (!selectedTicketForAssign || !assignTechId) return;
-    // Mock: PATCH /api/tickets/{id}/assign {technicianId, serviceCenterId}
     setAssigningTicketId(selectedTicketForAssign.id);
     await new Promise((r) => setTimeout(r, 800));
     setAssigningTicketId(null);
@@ -109,7 +85,7 @@ export default function ServiceCenterTicketsScreen() {
     await loadData();
   };
 
-  const statusColor: Record<string, ColorKey> = {
+  const statusColor: Record<string, keyof typeof theme.colors> = {
     open: "primary",
     in_progress: "warning",
     resolved: "success",
@@ -117,46 +93,42 @@ export default function ServiceCenterTicketsScreen() {
     cancelled: "error",
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#4F46E5" />;
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
 
   return (
     <View style={styles.container}>
       <Text variant="heading" color="text" style={styles.title}>
-        {i18n.t("my_tickets")}
+        My Tickets
       </Text>
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
+
       <FlatList<Ticket>
         data={tickets}
-        keyExtractor={(item: Ticket) => item.id}
+        keyExtractor={(item) => item.id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         renderItem={({ item }: { item: Ticket }) => (
           <View style={styles.card}>
             <View style={styles.ticketHeader}>
               <View>
-                <Text variant="body" color="text" style={styles.ticketTitle}>
+                <Text variant="body" color={theme.colors.text} style={styles.ticketTitle}>
                   {item.ticketNumber} — {item.title}
                 </Text>
-                <Text variant="caption" color="textSecondary">
+                <Text variant="caption" color={theme.colors.textSecondary}>
                   {item.customerName} • {item.product}
                 </Text>
               </View>
               <Chip color={statusColor[item.status] ?? "primary"}>{item.status}</Chip>
             </View>
-            <Spacer height={8} />
-            <Text variant="body" color="textSecondary" style={styles.meta}>
+            <Spacer height={theme.spacing.sm} />
+            <Text variant="body" color={theme.colors.textSecondary} style={styles.meta}>
               {i18n.t("fault")}: {item.fault}
             </Text>
             {item.technicianId ? (
-              <Text variant="body" color="textSecondary" style={styles.meta}>
+              <Text variant="body" color={theme.colors.textSecondary} style={styles.meta}>
                 Technician assigned
               </Text>
             ) : (
-              <Button
-                title="Assign Technician"
-                variant="outline"
-                onPress={() => openAssignModal(item)}
-                style={styles.assignButton}
-              />
+              <Button title="Assign Technician" variant="outline" onPress={() => openAssignModal(item)} style={styles.assignButton} />
             )}
           </View>
         )}
@@ -169,12 +141,12 @@ export default function ServiceCenterTicketsScreen() {
             <Text variant="heading" color="text">
               Assign Technician
             </Text>
-            <Spacer height={16} />
-            <Text variant="body" color="textSecondary">
+            <Spacer height={theme.spacing.md} />
+            <Text variant="body" color={theme.colors.textSecondary}>
               {selectedTicketForAssign.ticketNumber} — {selectedTicketForAssign.title}
             </Text>
-            <Spacer height={16} />
-            <Text variant="label" color="textSecondary" style={styles.label}>
+            <Spacer height={theme.spacing.md} />
+            <Text variant="body" color={theme.colors.textSecondary} style={styles.label}>
               Select Technician
             </Text>
             <View style={styles.inputArea}>
@@ -190,32 +162,21 @@ export default function ServiceCenterTicketsScreen() {
               {technicians.map((t) => (
                 <TouchableOpacity
                   key={t.id}
-                  style={[
-                    styles.techRow,
-                    assignTechId === t.id && styles.techRowSelected,
-                  ]}
+                  style={[styles.techRow, assignTechId === t.id && styles.techRowSelected]}
                   onPress={() => setAssignTechId(t.id)}
                 >
                   <View style={styles.techInfo}>
-                    <Text variant="body" color="text">{t.name}</Text>
-                    <Text variant="caption" color="textMuted">{t.employeeId}</Text>
+                    <Text variant="body" color={theme.colors.text}>{t.name}</Text>
+                    <Text variant="caption" color={theme.colors.textMuted}>{t.employeeId}</Text>
                   </View>
-                  {assignTechId === t.id && <Text variant="caption" color="primary">✓</Text>}
+                  {assignTechId === t.id && <Text variant="caption" color={theme.colors.primary}>✓</Text>}
                 </TouchableOpacity>
               ))}
             </View>
-            <Spacer height={16} />
+            <Spacer height={theme.spacing.md} />
             <View style={styles.modalActions}>
-              <Button
-                title="Cancel"
-                variant="outline"
-                onPress={closeAssignModal}
-              />
-              <Button
-                title="Assign"
-                onPress={assignTechnician}
-                loading={assigningTicketId === selectedTicketForAssign.id}
-              />
+              <Button title="Cancel" variant="outline" onPress={closeAssignModal} />
+              <Button title="Assign" onPress={assignTechnician} loading={assigningTicketId === selectedTicketForAssign.id} style={styles.buttonFull} />
             </View>
           </View>
         </View>
@@ -225,21 +186,22 @@ export default function ServiceCenterTicketsScreen() {
 }
 
 const styles = {
-  container: { flex: 1, padding: 16, backgroundColor: "#F8FAFC" },
-  title: { fontSize: 20, fontWeight: "bold", marginBottom: 16 },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
+  title: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.bold, marginBottom: theme.spacing.md },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadow.sm,
   },
   ticketHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  ticketTitle: { fontSize: 16, fontWeight: "600", marginBottom: 4 },
-  meta: { fontSize: 13, color: "#64748B", marginBottom: 4 },
-  assignButton: { alignSelf: "flex-start", marginTop: 8 },
-  listContent: { paddingBottom: 24 },
+  ticketTitle: { fontSize: theme.typography.fontSize.md, fontWeight: theme.typography.fontWeight.semibold, marginBottom: theme.spacing.xs },
+  meta: { fontSize: theme.typography.fontSize.sm, color: theme.colors.textSecondary, marginBottom: theme.spacing.xs },
+  assignButton: { alignSelf: "flex-start", marginTop: theme.spacing.sm },
+  listContent: { paddingBottom: theme.spacing.xxl },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
@@ -247,29 +209,35 @@ const styles = {
     alignItems: "center",
   },
   modal: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 20,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
     width: "85%",
     maxWidth: 400,
+    ...theme.shadow.md,
   },
-  label: { fontSize: 13, fontWeight: "600", color: "#64748B", marginBottom: 6 },
-  inputArea: { borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 10, paddingHorizontal: 12, marginBottom: 12 },
-  techInput: { color: "#0F172A", height: 44 },
+  label: { fontSize: theme.typography.fontSize.sm, fontWeight: theme.typography.fontWeight.medium, color: theme.colors.textSecondary, marginBottom: theme.spacing.xs },
+  inputArea: {
+    borderWidth: 1,
+    borderColor: theme.colors.slate_300,
+    borderRadius: theme.radius.md,
+    paddingHorizontal: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+  },
+  techInput: { color: theme.colors.text, height: theme.layout.BUTTON_HEIGHT },
   techList: { maxHeight: 200 },
-  modalActions: { flexDirection: "row", gap: 12, marginTop: 16 },
+  modalActions: { flexDirection: "row", gap: theme.spacing.sm, marginTop: theme.spacing.md },
   techRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 10,
+    paddingVertical: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: theme.colors.divider,
   },
   techRowSelected: {
-    backgroundColor: "#E0E7FF",
+    backgroundColor: theme.colors.primaryLight,
   },
-  techInfo: {
-    flex: 1,
-  },
+  techInfo: { flex: 1 },
+  buttonFull: { marginTop: theme.spacing.md },
 } as const;

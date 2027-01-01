@@ -1,12 +1,14 @@
 /**
  * SaaS Techify Mobile — Customer Home / My Tickets screen.
- * GET /api/tickets (SC/customer scoped by token), filters + search.
+ * GET /api/tickets (SC-scoped by token), filters + search.
  */
 
 import { useEffect, useState } from "react";
 import { View, FlatList, ActivityIndicator, RefreshControl } from "react-native";
-import { Button, Chip } from "@/components";
+import { Button, Chip, Text, Spacer } from "@/components";
 import { useAuth } from "@/store/auth";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 
 interface Ticket {
   id: string;
@@ -17,13 +19,12 @@ interface Ticket {
   createdAt: string;
 }
 
-type ColorKey = keyof typeof import("@/theme").theme.colors;
-
 export default function CustomerHomeScreen() {
   const { isAuthenticated } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
+  const styles = useScreenStyles();
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -47,7 +48,7 @@ export default function CustomerHomeScreen() {
     setRefreshing(false);
   };
 
-  const statusColor: Record<string, ColorKey> = {
+  const statusColor: Record<string, keyof typeof theme.colors> = {
     open: "primary",
     in_progress: "warning",
     resolved: "success",
@@ -55,36 +56,25 @@ export default function CustomerHomeScreen() {
     cancelled: "error",
   };
 
-  if (loading) {
-    return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color="#4F46E5" />
-      </View>
-    );
-  }
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
 
   return (
     <View style={styles.container}>
       <FlatList<Ticket>
         data={tickets}
-        keyExtractor={(item: Ticket) => item.id}
+        keyExtractor={(item) => item.id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        renderItem={(info: any) => {
-          const item = info.item as Ticket;
-          return (
+        renderItem={({ item }: { item: Ticket }) => (
           <View style={styles.card}>
-            <Button
-              title={`${item.ticketNumber} — ${item.title}`}
-              variant="ghost"
-              onPress={() => {}}
-            />
+            <Button title={`${item.ticketNumber} — ${item.title}`} variant="ghost" onPress={() => {}} />
             <View style={styles.row}>
               <Chip color={statusColor[item.status] ?? "primary"}>{item.status}</Chip>
-              <Chip color="primary">{item.priority}</Chip>
+              <Chip color={item.priority === "critical" ? "error" : item.priority === "high" ? "warning" : item.priority === "medium" ? "primary" : "success"}>
+                {item.priority}
+              </Chip>
             </View>
           </View>
-        );
-      }}
+        )}
         contentContainerStyle={styles.listContent}
       />
     </View>
@@ -92,15 +82,16 @@ export default function CustomerHomeScreen() {
 }
 
 const styles = {
-  container: { flex: 1, padding: 16 },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadow.sm,
   },
-  row: { flexDirection: "row", gap: 8, marginBottom: 12 },
-  listContent: { paddingBottom: 24 },
+  row: { flexDirection: "row", gap: theme.spacing.sm, marginBottom: theme.spacing.md },
+  listContent: { paddingBottom: theme.spacing.xxl },
 } as const;

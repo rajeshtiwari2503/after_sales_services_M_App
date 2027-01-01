@@ -5,7 +5,9 @@
 
 import { useState, useEffect } from "react";
 import { View, FlatList, ActivityIndicator, Alert } from "react-native";
-import { Button, Chip, Text, Spacer } from "@/components";
+import { Button, Chip, Text, Spacer, Card } from "@/components";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 
 interface Ticket {
   id: string;
@@ -20,6 +22,7 @@ interface Ticket {
 export default function SupportDashboardScreen() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
+  const styles = useScreenStyles();
 
   useEffect(() => {
     loadTickets();
@@ -40,14 +43,14 @@ export default function SupportDashboardScreen() {
     Alert.alert("Escalate", "Ticket escalated to manager");
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#4F46E5" />;
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
 
   return (
     <View style={styles.container}>
       <Text variant="heading" color="text" style={styles.title}>
         Support Queue
       </Text>
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
 
       <FlatList<Ticket>
         data={tickets}
@@ -56,14 +59,14 @@ export default function SupportDashboardScreen() {
           <View style={styles.card}>
             <View style={styles.ticketRow}>
               <View>
-                <Text variant="body" color="text" style={styles.ticketTitle}>
+                <Text variant="body" color={theme.colors.text} style={styles.ticketTitle}>
                   {item.ticketNumber} — {item.title}
                 </Text>
-                <Text variant="caption" color="textSecondary">{item.customerName} • {item.state}</Text>
+                <Text variant="caption" color={theme.colors.textSecondary}>{item.customerName} • {item.state}</Text>
               </View>
               <Chip color={item.priority === "critical" ? "error" : "warning"}>{item.priority}</Chip>
             </View>
-            <Spacer height={8} />
+            <Spacer height={theme.spacing.sm} />
             <View style={styles.actionsRow}>
               <Button title="Notes" variant="outline" onPress={() => Alert.alert("Coming soon", "Notes screen")} />
               <Button title="Escalate" onPress={() => escalate(item.id)} />
@@ -77,18 +80,19 @@ export default function SupportDashboardScreen() {
 }
 
 const styles = {
-  container: { flex: 1, padding: 16, backgroundColor: "#F8FAFC" },
-  title: { fontSize: 20, fontWeight: "bold", marginBottom: 16 },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
+  title: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.bold, marginBottom: theme.spacing.md },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadow.sm,
   },
   ticketRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  ticketTitle: { fontSize: 16, fontWeight: "600", marginBottom: 4 },
-  actionsRow: { flexDirection: "row", gap: 8, marginTop: 8 },
-  listContent: { paddingBottom: 24 },
+  ticketTitle: { fontSize: theme.typography.fontSize.md, fontWeight: theme.typography.fontWeight.semibold, marginBottom: theme.spacing.xs },
+  actionsRow: { flexDirection: "row", gap: theme.spacing.sm, marginTop: theme.spacing.sm },
+  listContent: { paddingBottom: theme.spacing.xxl },
 } as const;

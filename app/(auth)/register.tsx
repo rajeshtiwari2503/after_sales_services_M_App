@@ -4,12 +4,14 @@
  */
 
 import { useState } from "react";
+import { View } from "react-native";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button, Input, Text, Spacer } from "@/components";
-import { View as RNView } from "react-native";
 import { useAuthActions } from "@/features/auth/useAuthActions";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 
 const schema = z.object({
@@ -26,6 +28,7 @@ type FormData = z.infer<typeof schema>;
 export default function RegisterScreen() {
   const { register: registerUser } = useAuthActions();
   const [serverError, setServerError] = useState<string | null>(null);
+  const styles = useScreenStyles();
 
   const {
     register,
@@ -54,89 +57,100 @@ export default function RegisterScreen() {
     passwordValue === confirmValue && passwordValue.length > 0;
 
   return (
-    <RNView style={styles.container}>
-      <Text variant="heading" color="text" style={styles.heading}>
-        {i18n.t("register_title")}
-      </Text>
-      <Spacer height={24} />
-      <Input
-        label={i18n.t("full_name")}
-        placeholder="John Doe"
-        value={nameValue}
-        onChangeText={((register("name").onChange as unknown) as (text: string) => void)}
-        error={errors.name?.message}
-        accessibilityLabel={i18n.t("full_name")}
-      />
-      <Spacer height={16} />
-      <Input
-        label={i18n.t("email")}
-        placeholder={i18n.t("email_placeholder")}
-        value={emailValue}
-        onChangeText={((register("email").onChange as unknown) as (text: string) => void)}
-        error={errors.email?.message}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        accessibilityLabel={i18n.t("email")}
-      />
-      <Spacer height={16} />
-      <Input
-        label={i18n.t("phone")}
-        placeholder="+91 98765 43210"
-        value={watch("phone", "") ?? ""}
-        onChangeText={((register("phone").onChange as unknown) as (text: string) => void)}
-        error={errors.phone?.message}
-        keyboardType="phone-pad"
-        accessibilityLabel={i18n.t("phone")}
-      />
-      <Spacer height={16} />
-      <Input
-        label={i18n.t("password")}
-        placeholder={i18n.t("password_placeholder")}
-        value={passwordValue}
-        onChangeText={((register("password").onChange as unknown) as (text: string) => void)}
-        error={errors.password?.message}
-        secureTextEntry
-        accessibilityLabel={i18n.t("password")}
-      />
-      <Spacer height={16} />
-      <Input
-        label={i18n.t("confirm_password")}
-        placeholder={i18n.t("password_placeholder")}
-        value={confirmValue}
-        onChangeText={((register("confirmPassword").onChange as unknown) as (text: string) => void)}
-        error={
-          errors.confirmPassword?.message ||
-          (!passwordsMatch && confirmValue.length > 0
-            ? i18n.t("validation_error")
-            : undefined)
-        }
-        secureTextEntry
-        accessibilityLabel={i18n.t("confirm_password")}
-      />
-      <Spacer height={12} />
-      {serverError && (
-        <RNView style={styles.errorBanner}>
-          <Text variant="caption" color="error">{serverError}</Text>
-        </RNView>
-      )}
-      <Spacer height={20} />
-      <Button
-        title={i18n.t("register")}
-        onPress={handleSubmit(onSubmit)}
-        loading={false}
-        accessibilityLabel={i18n.t("register")}
-      />
-    </RNView>
+    <View style={styles.container}>
+      <View style={styles.authCard}>
+        <Text variant="heading" color="text" style={styles.heading}>
+          {i18n.t("register_title")}
+        </Text>
+        <Spacer height={theme.spacing.md} />
+        <Input
+          label={i18n.t("full_name")}
+          placeholder="John Doe"
+          value={nameValue}
+          onChangeText={(t: string) => register("name").onChange(t as unknown as { target: { value: string } })}
+          error={errors.name?.message}
+          accessibilityLabel={i18n.t("full_name")}
+        />
+        <Spacer height={theme.spacing.md} />
+        <Input
+          label={i18n.t("email")}
+          placeholder={i18n.t("email_placeholder")}
+          value={emailValue}
+          onChangeText={(t: string) => register("email").onChange(t as unknown as { target: { value: string } })}
+          error={errors.email?.message}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          accessibilityLabel={i18n.t("email")}
+        />
+        <Spacer height={theme.spacing.md} />
+        <Input
+          label={i18n.t("phone")}
+          placeholder="+91 98765 43210"
+          value={watch("phone", "")}
+          onChangeText={(t: string) => register("phone").onChange(t as unknown as { target: { value: string } })}
+          error={errors.phone?.message}
+          keyboardType="phone-pad"
+          accessibilityLabel={i18n.t("phone")}
+        />
+        <Spacer height={theme.spacing.md} />
+        <Input
+          label={i18n.t("password")}
+          placeholder="••••••••"
+          value={passwordValue}
+          onChangeText={(t: string) => register("password").onChange(t as unknown as { target: { value: string } })}
+          error={errors.password?.message}
+          secureTextEntry
+          accessibilityLabel={i18n.t("password")}
+        />
+        <Spacer height={theme.spacing.md} />
+        <Input
+          label={i18n.t("confirm_password")}
+          placeholder="••••••••"
+          value={confirmValue}
+          onChangeText={(t: string) => register("confirmPassword").onChange(t as unknown as { target: { value: string } })}
+          error={
+            errors.confirmPassword?.message ||
+            (!passwordsMatch && confirmValue.length > 0
+              ? i18n.t("validation_error")
+              : undefined)
+          }
+          secureTextEntry
+          accessibilityLabel={i18n.t("confirm_password")}
+        />
+        <Spacer height={theme.spacing.sm} />
+        {serverError && (
+          <View style={styles.errorBanner}>
+            <Text variant="caption" color={theme.colors.error}>{serverError}</Text>
+          </View>
+        )}
+        <Spacer height={theme.spacing.md} />
+        <Button
+          title={i18n.t("register")}
+          onPress={handleSubmit(onSubmit)}
+          accessibilityLabel={i18n.t("register")}
+          style={styles.buttonFull}
+        />
+      </View>
+    </View>
   );
 }
 
 const styles = {
-  container: { flex: 1, padding: 20, justifyContent: "center" },
-  heading: { fontSize: 24, fontWeight: "bold", marginBottom: 8 },
-  errorBanner: {
-    backgroundColor: "#FEE2E2",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 16,
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
+  authCard: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    ...theme.shadow.md,
   },
+  heading: { fontSize: theme.typography.fontSize.xl, fontWeight: theme.typography.fontWeight.bold, color: theme.colors.text, marginBottom: theme.spacing.md },
+  errorBanner: {
+    backgroundColor: theme.colors.error + "15",
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+  },
+  buttonFull: { marginTop: theme.spacing.md },
 } as const;

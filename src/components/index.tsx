@@ -14,11 +14,12 @@ import {
 import { theme, Theme } from "@/theme";
 
 type ColorKey = keyof typeof theme.colors;
+type ColorValue = ColorKey | string;
 
 interface TextProps {
   children: React.ReactNode;
   style?: any;
-  color?: ColorKey;
+  color?: ColorValue;
   variant?: "heading" | "body" | "caption" | "label" | "button";
   accessibilityLabel?: string;
 }
@@ -38,11 +39,14 @@ export function Text({
     label: { fontSize: base.fontSize.sm, fontWeight: base.fontWeight.medium },
     button: { fontSize: base.fontSize.md, fontWeight: base.fontWeight.semibold },
   };
+  const textColor = typeof color === "string" && color in theme.colors
+    ? theme.colors[color as ColorKey]
+    : color;
   return (
     <RNText
       style={[
         styles.base,
-        { color: theme.colors[color] },
+        { color: textColor },
         variants[variant],
         style,
       ]}
@@ -144,6 +148,7 @@ export function Input({
   keyboardType,
   accessibilityLabel,
   autoCapitalize = "none",
+  maxLength,
 }: InputProps) {
   return (
     <View style={styles.inputContainer}>
@@ -158,12 +163,13 @@ export function Input({
           error && { borderColor: theme.colors.error, borderWidth: 1.5 },
         ]}
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={onChangeText as (text: string) => void}
         secureTextEntry={secureTextEntry}
         placeholder={placeholder}
         keyboardType={keyboardType as any}
         accessibilityLabel={accessibilityLabel}
         autoCapitalize={autoCapitalize}
+        maxLength={maxLength}
       />
       {error && <Text variant="caption" color="error" style={styles.errorText}>{error}</Text>}
     </View>
@@ -192,16 +198,19 @@ export function Card({ children, style, padding = theme.spacing.lg }: CardProps)
 
 interface ChipProps {
   children: React.ReactNode;
-  color?: ColorKey;
+  color?: ColorValue;
   style?: any;
 }
 
 export function Chip({ children, color = "primary", style }: ChipProps) {
+  const chipColor = typeof color === "string" && color in theme.colors
+    ? theme.colors[color as ColorKey]
+    : color;
   return (
     <View
       style={[
         styles.chip,
-        { backgroundColor: theme.colors[color] },
+        { backgroundColor: chipColor },
         style,
       ]}
     >
@@ -268,4 +277,4 @@ const styles = StyleSheet.create({
   spacer: {},
 });
 
-export type { Theme, ColorKey };
+export type { Theme, ColorKey, ColorValue };

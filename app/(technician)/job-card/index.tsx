@@ -11,6 +11,8 @@
 import { useState, useEffect } from "react";
 import { View, ActivityIndicator, Alert, Linking, TextInput, TouchableOpacity } from "react-native";
 import { Button, Chip, Text, Spacer, Card } from "@/components";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 
 type JobCardStep = "arrival_otp" | "work_form" | "completion_otp" | "done";
 
@@ -36,6 +38,7 @@ export default function JobCardScreen() {
   const [workDone, setWorkDone] = useState("");
   const [partsUsed, setPartsUsed] = useState<{ partName: string; quantity: number; unitPrice: number }[]>([]);
   const [totalJobValue, setTotalJobValue] = useState("");
+  const styles = useScreenStyles();
 
   useEffect(() => {
     loadJob();
@@ -145,10 +148,10 @@ export default function JobCardScreen() {
     setPartsUsed(partsUsed.filter((_, i) => i !== index));
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#4F46E5" />;
+  if (loading) return <ActivityIndicator size="large" color={theme.colors.primary} />;
   if (!job) return null;
 
-  const statusColor: Record<string, "primary" | "warning" | "success" | "error"> = {
+  const statusColor: Record<string, keyof typeof theme.colors> = {
     assigned: "primary",
     in_progress: "warning",
     resolved: "success",
@@ -175,20 +178,20 @@ export default function JobCardScreen() {
         </View>
       </Card>
 
-      <Spacer height={16} />
+      <Spacer height={theme.spacing.md} />
 
       {step === "arrival_otp" && (
         <View style={styles.card}>
           <Text variant="body" color="text" style={styles.stepTitle}>
             Step 1: Arrival Confirmation
           </Text>
-          <Spacer height={8} />
+          <Spacer height={theme.spacing.sm} />
           <Text variant="caption" color="textSecondary" style={styles.stepSubtitle}>
             Request a 6-digit OTP from the customer (sent to their email).
           </Text>
-          <Spacer height={12} />
-          <Button title="Request Arrival OTP" onPress={requestArrivalOTP} loading={submitting} />
-          <Spacer height={12} />
+          <Spacer height={theme.spacing.md} />
+          <Button title="Request Arrival OTP" onPress={requestArrivalOTP} loading={submitting} style={styles.buttonFull} />
+          <Spacer height={theme.spacing.md} />
           <Text variant="body" color="text" style={styles.stepTitle}>
             Enter Customer OTP
           </Text>
@@ -197,8 +200,8 @@ export default function JobCardScreen() {
             onChangeText={setOtpInput}
             error={otpError}
           />
-          <Spacer height={8} />
-          <Button title="Verify Arrival" onPress={verifyArrival} loading={submitting} />
+          <Spacer height={theme.spacing.sm} />
+          <Button title="Verify Arrival" onPress={verifyArrival} loading={submitting} style={styles.buttonFull} />
         </View>
       )}
 
@@ -207,11 +210,11 @@ export default function JobCardScreen() {
           <Text variant="body" color="text" style={styles.stepTitle}>
             Step 2: Work Done
           </Text>
-          <Spacer height={8} />
+          <Spacer height={theme.spacing.sm} />
           <Text variant="caption" color="textSecondary" style={styles.stepSubtitle}>
             Describe work done, parts used, and total job value.
           </Text>
-          <Spacer height={12} />
+          <Spacer height={theme.spacing.md} />
           <Text variant="label" color="textSecondary" style={styles.label}>
             Work Done Description
           </Text>
@@ -225,7 +228,7 @@ export default function JobCardScreen() {
               numberOfLines={3}
             />
           </View>
-          <Spacer height={12} />
+          <Spacer height={theme.spacing.md} />
           <Text variant="label" color="textSecondary" style={styles.label}>
             Parts Used
           </Text>
@@ -251,12 +254,12 @@ export default function JobCardScreen() {
                 style={styles.qtyInput}
               />
               <TouchableOpacity style={styles.removePart} onPress={() => removePart(i)}>
-                <Text variant="caption" color="error">×</Text>
+                <Text variant="caption" color={theme.colors.error}>×</Text>
               </TouchableOpacity>
             </View>
           ))}
           <Button title="+ Add Part" variant="outline" onPress={addPart} style={styles.addPart} />
-          <Spacer height={8} />
+          <Spacer height={theme.spacing.sm} />
           <Text variant="label" color="textSecondary" style={styles.label}>
             Total Job Value (₹)
           </Text>
@@ -269,9 +272,9 @@ export default function JobCardScreen() {
               style={styles.workInput}
             />
           </View>
-          <Spacer height={12} />
-          <Button title="Save Work Details" onPress={saveWorkForm} loading={submitting} />
-          <Spacer height={8} />
+          <Spacer height={theme.spacing.md} />
+          <Button title="Save Work Details" onPress={saveWorkForm} loading={submitting} style={styles.buttonFull} />
+          <Spacer height={theme.spacing.sm} />
           <Button title="Request Completion OTP" onPress={requestCompletionOTP} />
         </View>
       )}
@@ -281,32 +284,32 @@ export default function JobCardScreen() {
           <Text variant="body" color="text" style={styles.stepTitle}>
             Step 3: Completion Confirmation
           </Text>
-          <Spacer height={8} />
+          <Spacer height={theme.spacing.sm} />
           <Text variant="caption" color="textSecondary" style={styles.stepSubtitle}>
             Request a second OTP from the customer to confirm work completion.
           </Text>
-          <Spacer height={12} />
-          <Button title="Request Completion OTP" onPress={requestCompletionOTP} loading={submitting} />
-          <Spacer height={12} />
+          <Spacer height={theme.spacing.md} />
+          <Button title="Request Completion OTP" onPress={requestCompletionOTP} loading={submitting} style={styles.buttonFull} />
+          <Spacer height={theme.spacing.md} />
           <Text variant="body" color="text" style={styles.stepTitle}>
             Enter Customer OTP
           </Text>
           <OTPInput value={otpInput} onChangeText={setOtpInput} error={otpError} />
-          <Spacer height={8} />
-          <Button title="Verify Completion" onPress={verifyCompletion} loading={submitting} />
+          <Spacer height={theme.spacing.sm} />
+          <Button title="Verify Completion" onPress={verifyCompletion} loading={submitting} style={styles.buttonFull} />
         </View>
       )}
 
       {step === "done" && (
         <View style={styles.card}>
-          <Text variant="body" color="success" style={styles.stepTitle}>
+          <Text variant="body" color={theme.colors.success} style={styles.stepTitle}>
             Job Completed! ✓
           </Text>
-          <Spacer height={8} />
-          <Text variant="caption" color="textSecondary" style={styles.stepSubtitle}>
+          <Spacer height={theme.spacing.sm} />
+          <Text variant="caption" color={theme.colors.textSecondary} style={styles.stepSubtitle}>
             Ticket marked resolved. Payout/commission triggered. Wallet credited.
           </Text>
-          <Spacer height={16} />
+          <Spacer height={theme.spacing.lg} />
           <Button title="Back to My Jobs" onPress={() => {}} />
         </View>
       )}
@@ -315,25 +318,45 @@ export default function JobCardScreen() {
 }
 
 const styles = {
-  container: { flex: 1, padding: 16, backgroundColor: "#F8FAFC" },
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+    ...theme.shadow.sm,
   },
-  meta: { fontSize: 14, color: "#64748B", marginBottom: 4 },
-  row: { flexDirection: "row", gap: 8, marginBottom: 12 },
-  stepTitle: { fontSize: 16, fontWeight: "bold", marginBottom: 4 },
-  stepSubtitle: { fontSize: 13, color: "#64748B", marginBottom: 12 },
-  label: { fontSize: 13, fontWeight: "600", color: "#64748B", marginBottom: 6 },
-  inputArea: { borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 10, padding: 12 },
-  workInput: { minHeight: 80, color: "#0F172A", textAlignVertical: "top" },
-  qtyInput: { width: 60, color: "#0F172A" },
-  partRow: { flexDirection: "row", gap: 8, marginBottom: 8, alignItems: "center" },
-  removePart: { padding: 4 },
+  meta: { fontSize: theme.typography.fontSize.sm, color: theme.colors.textSecondary, marginBottom: theme.spacing.xs },
+  row: { flexDirection: "row", gap: theme.spacing.sm, marginBottom: theme.spacing.md, alignItems: "center" },
+  stepTitle: {
+    fontSize: theme.typography.fontSize.md,
+    fontWeight: theme.typography.fontWeight.semibold,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.xs,
+  },
+  stepSubtitle: {
+    fontSize: theme.typography.fontSize.sm,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.md,
+  },
+  label: {
+    fontSize: theme.typography.fontSize.sm,
+    fontWeight: theme.typography.fontWeight.medium,
+    color: theme.colors.textSecondary,
+    marginBottom: theme.spacing.xs,
+  },
+  inputArea: {
+    borderWidth: 1,
+    borderColor: theme.colors.slate_300,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+  },
+  workInput: { minHeight: 80, color: theme.colors.text, textAlignVertical: "top" },
+  qtyInput: { width: 60, color: theme.colors.text },
+  partRow: { flexDirection: "row", gap: theme.spacing.sm, marginBottom: theme.spacing.sm, alignItems: "center" },
+  removePart: { padding: theme.spacing.xs },
   addPart: { alignSelf: "flex-start" },
 } as const;
 
@@ -346,9 +369,9 @@ function OTPInput({ value, onChangeText, placeholder, error, style }: { value: s
         placeholder={placeholder || "Enter OTP"}
         keyboardType="numeric"
         maxLength={6}
-        style={{ color: "#0F172A" }}
+        style={{ color: theme.colors.text }}
       />
-      {error && <Text variant="caption" color="error" style={{ marginTop: 4 }}>{error}</Text>}
+      {error && <Text variant="caption" color={theme.colors.error} style={{ marginTop: theme.spacing.xs }}>{error}</Text>}
     </View>
   );
 }

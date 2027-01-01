@@ -4,26 +4,23 @@
  */
 
 import { useState } from "react";
+import { View } from "react-native";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button, Input, Text, Spacer } from "@/components";
-import { View as RNView } from "react-native";
 import { useAuthActions } from "@/features/auth/useAuthActions";
+import { theme } from "@/theme";
+import { useScreenStyles } from "@/theme/screenStyles";
 import i18n from "@/i18n";
 import { useRouter } from "expo-router";
 
-const schema = z
-  .object({
-    token: z.string().min(1, i18n.t("validation_error")),
-    otp: z.string().length(6, i18n.t("validation_error")),
-    password: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(8, "Password must be at least 8 characters"),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+const schema = z.object({
+  token: z.string().min(1, i18n.t("validation_error")),
+  otp: z.string().length(6, i18n.t("validation_error")),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  confirmPassword: z.string().min(8, "Password must be at least 8 characters"),
+});
 
 type FormData = z.infer<typeof schema>;
 
@@ -31,7 +28,7 @@ export default function ResetPasswordScreen() {
   const router = useRouter();
   const { resetPassword } = useAuthActions();
   const [serverError, setServerError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const styles = useScreenStyles();
 
   const {
     register,
@@ -42,10 +39,12 @@ export default function ResetPasswordScreen() {
     resolver: zodResolver(schema),
   });
 
+  const token = watch("token", "");
+  const otp = watch("otp", "");
+
   const onSubmit = async (data: FormData) => {
     setServerError(null);
-    const { token: _t, otp: _o, ...passwordData } = data;
-  const result = await resetPassword({ token: _t, otp: _o, ...passwordData });
+    const result = await resetPassword({ token, otp, ...data });
     if (!result.success) {
       const err = result.error as { message?: string } | undefined;
       setServerError(err?.message ?? i18n.t("error_occurred"));
@@ -56,79 +55,80 @@ export default function ResetPasswordScreen() {
 
   if (done) {
     return (
-      <RNView style={styles.container}>
-        <Text variant="heading" color="text" style={styles.heading}>
-          {i18n.t("reset_password")}
-        </Text>
-        <Spacer height={24} />
-        <Text variant="body" color="success">
-          Password reset successful
-        </Text>
-        <Spacer height={24} />
-        <Button
-          title={i18n.t("login")}
-          onPress={() => router.replace("/(auth)/login")}
-          accessibilityLabel={i18n.t("login")}
-        />
-      </RNView>
+      <View style={styles.container}>
+        <View style={styles.authCard}>
+          <Text variant="heading" color="text" style={styles.heading}>
+            {i18n.t("reset_password")}
+          </Text>
+          <Spacer height={theme.spacing.md} />
+          <Text variant="body" color={theme.colors.success} style={styles.subtitle}>
+            Password reset successful
+          </Text>
+          <Spacer height={theme.spacing.md} />
+          <Button title={i18n.t("login")} onPress={() => router.replace("/(auth)/login")} accessibilityLabel={i18n.t("login")} style={styles.buttonFull} />
+        </View>
+      </View>
     );
   }
 
   return (
-    <RNView style={styles.container}>
-      <Text variant="heading" color="text" style={styles.heading}>
-        {i18n.t("reset_password")}
-      </Text>
-      <Spacer height={24} />
-      <Input
-        label="New Password"
-        placeholder="••••••••"
-        value={watch("password", "")}
-        onChangeText={((register("password").onChange as unknown) as (text: string) => void)}
-        error={errors.password?.message}
-        secureTextEntry
-        accessibilityLabel="New Password"
-      />
-      <Spacer height={16} />
-      <Input
-        label="Confirm Password"
-        placeholder="••••••••"
-        value={watch("confirmPassword", "")}
-        onChangeText={((register("confirmPassword").onChange as unknown) as (text: string) => void)}
-        error={errors.confirmPassword?.message}
-        secureTextEntry
-        accessibilityLabel="Confirm Password"
-      />
-      <Spacer height={12} />
-      {serverError && (
-        <RNView style={styles.errorBanner}>
-          <Text variant="caption" color="error">{serverError}</Text>
-        </RNView>
-      )}
-      <Spacer height={20} />
-      <Button
-        title={i18n.t("reset_password")}
-        onPress={handleSubmit(onSubmit)}
-        accessibilityLabel={i18n.t("reset_password")}
-      />
-      <Spacer height={16} />
-      <Button
-        variant="ghost"
-        title={i18n.t("login")}
-        onPress={() => router.replace("/(auth)/login")}
-        accessibilityLabel={i18n.t("login")}
-      />
-    </RNView>
+    <View style={styles.container}>
+      <View style={styles.authCard}>
+        <Text variant="heading" color="text" style={styles.heading}>
+          {i18n.t("reset_password")}
+        </Text>
+        <Spacer height={theme.spacing.md} />
+        <Input
+          label="New Password"
+          placeholder="••••••••"
+          value={watch("password", "")}
+          onChangeText={(t: string) => register("password").onChange(t as unknown as { target: { value: string } })}
+          error={errors.password?.message}
+          secureTextEntry
+          accessibilityLabel="New Password"
+        />
+        <Spacer height={theme.spacing.md} />
+        <Input
+          label="Confirm Password"
+          placeholder="••••••••"
+          value={watch("confirmPassword", "")}
+          onChangeText={(t: string) => register("confirmPassword").onChange(t as unknown as { target: { value: string } })}
+          error={errors.confirmPassword?.message}
+          secureTextEntry
+          accessibilityLabel="Confirm Password"
+        />
+        <Spacer height={theme.spacing.sm} />
+        {serverError && (
+          <View style={styles.errorBanner}>
+            <Text variant="caption" color={theme.colors.error}>{serverError}</Text>
+          </View>
+        )}
+        <Spacer height={theme.spacing.md} />
+        <Button title={i18n.t("reset_password")} onPress={handleSubmit(onSubmit)} accessibilityLabel={i18n.t("reset_password")} style={styles.buttonFull} />
+        <Spacer height={theme.spacing.md} />
+        <Button variant="ghost" title={i18n.t("login")} onPress={() => router.replace("/(auth)/login")} accessibilityLabel={i18n.t("login")} />
+      </View>
+    </View>
   );
 }
 
 const styles = {
-  container: { flex: 1, padding: 20, justifyContent: "center" },
-  heading: { fontSize: 24, fontWeight: "bold", marginBottom: 8 },
-  errorBanner: {
-    backgroundColor: "#FEE2E2",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 16,
+  container: { flex: 1, padding: theme.spacing.lg, backgroundColor: theme.colors.background },
+  authCard: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.lg,
+    ...theme.shadow.md,
   },
+  heading: { fontSize: theme.typography.fontSize.xl, fontWeight: theme.typography.fontWeight.bold, color: theme.colors.text, marginBottom: theme.spacing.md },
+  subtitle: { fontSize: theme.typography.fontSize.sm, color: theme.colors.textSecondary, marginBottom: theme.spacing.md },
+  errorBanner: {
+    backgroundColor: theme.colors.error + "15",
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+  },
+  buttonFull: { marginTop: theme.spacing.md },
 } as const;
